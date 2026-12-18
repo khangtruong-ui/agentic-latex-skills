@@ -16,6 +16,18 @@ Choose the clearest mathematical or algorithmic representation for each codebase
   2. Display clean, multi-line `align` equations (wrap long sums across lines with `\nonumber \\ &\quad +` so `audit_latex_build.py` sees zero overfull hboxes).
 - **Use Breakable `algobox` (`tcolorbox` + `algpseudocode`) Pseudocode** whenever behavior depends on sequential gating thresholds (`lib_max >= 0.90`), fallback branching (`if/elif/else`), iterative conflict resolution (cross-list `DEDUP`), or time/rerun safety guards. Always state `Inputs:` and `Output:` at the top of the box.
 
+### What to Formalize vs. What to Abstract Away
+Diagrams show high-level connectivity, not mathematical semantics. Use this boundary consistently across both model architectures and data-pipeline operations:
+
+| Always Formalize (Formulas / Pseudocode) | Abstract Away (Unless Systems Bottleneck) |
+| :--- | :--- |
+| Input declarations (shapes, units, domains, constants) | PyTorch tensor plumbing (`unsqueeze`, `permute`, `cat`) |
+| Grid binning, Fourier/RBF encodings, pooling & residual updates | Low-level masking/scatter mechanics (`masked_fill`, `scatter_add_`) |
+| Composite scoring formulas, z-scoring, LLR, RRF, and multi-view losses | AMP `autocast` contexts, `GradScaler`, and device transfers |
+| Gating rules, fallback tolerance switches, deduplication priority | Routine NumPy indexing/dtype casts and multiprocessing boilerplate |
+
+*Exception:* Include low-level PyTorch/CUDA mechanics (like on-GPU `bits_lut` lookup tables or GPU-resident batch caches) when they specifically resolve a documented latency or GPU-starvation bottleneck.
+
 ## 3. Writing Style Rules
 - **Prefer explicit mechanisms over hand-waving:** Instead of *"post-layers refine candidates"*, write each layer's exact matching tolerance, threshold, cutoff, and empirical delta (`+0.0114 MRR@25`).
 - **Callout Boxes with Purpose:**

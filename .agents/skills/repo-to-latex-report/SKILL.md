@@ -34,6 +34,12 @@ Follow [`references/pedagogical_writing_guide.md`](./references/pedagogical_writ
 - **Pair formulas with intuition:** precede dense mathematical notation with a plain-English `primerbox` or worked numerical example showing *why* a mechanism works (e.g., why neutral-loss grids complement fragment grids, or why $W=1$ z-scoring can never flip a 2-isomer pair).
 - **Escape every TeX hazard:** zero raw Unicode arrows/operators (`\to`, `\times`, `\ge`, `\le` only), escape `& _ % # ^` outside math mode (especially inside `\paragraph{}` and `\caption{}`), and wrap heading math in `\texorpdfstring`.
 
-### Phase 4: Diagramming & Visual QA
+### Phase 4: Report-Wide De-Abstraction Audit Pass
+Before final compilation, scan every section—especially **data retrieval/filtering pipelines**, **library matching/prior formulas**, and **all model generations**—with this check:
+- Does any algorithm, neural encoder, ensemble, or data loader rely only on prose or a high-level diagram?
+- If it computes a score, feature map, neural forward pass, or rank fusion, add an explicit **Inputs $\to$ Formulas** specification while stripping away low-level PyTorch/NumPy tensor plumbing (`permute`, `unsqueeze`, `masked_fill`).
+- If it branches on thresholds, widens search fallbacks, or loops over candidates/conflicts, add a concise breakable **`algobox` pseudocode** block.
+
+### Phase 5: Diagramming & Visual QA
 1. Design architecture pipelines and ablation plots with `latex-diagram-design` (`\resizebox{\textwidth}{!}`, orthogonal routing, wide clearances).
 2. Run `latex-visual-qa` (`latexmk` -> `audit_latex_build.py` -> `render_pdf_pages.sh` -> inspect rendered PNGs) until errors, undefined refs, overfull hboxes $> 2\text{ pt}$, and visual overlaps are all zero.
