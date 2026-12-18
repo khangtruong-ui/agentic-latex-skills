@@ -1,0 +1,48 @@
+---
+name: latex-visual-qa
+description: >-
+  Compiles multi-file LaTeX projects cleanly, audits .log and .tex sources for
+  errors, undefined references, overfull hboxes, and raw UTF-8 hazards, and
+  renders PDF pages to PNG for visual inspection. Use after any LaTeX edit and
+  before declaring a report complete.
+---
+
+# LaTeX Build Audit & Visual QA Gate
+
+Never rely solely on `pdflatex` returning exit code 0 on an old cached run. Run the full log audit and visual PNG inspection workflow after every structural, diagram, table, or watermark change.
+
+## Automated Verification Workflow
+
+1. **Compile cleanly (multiple passes via `latexmk`):**
+   ```bash
+   cd /path/to/report_dir
+   latexmk -pdf -synctex=1 -interaction=nonstopmode -file-line-error main.tex
+   ```
+   *(If a prior failed run left corrupted `.toc`, `.lof`, `.lot`, or `.aux` files, delete `main.aux main.toc main.lof main.lot main.out` first and rerun `latexmk`.)*
+
+2. **Run the automated build & source auditor:**
+   ```bash
+   python3 .agents/skills/latex-visual-qa/scripts/audit_latex_build.py /path/to/report_dir
+   ```
+   This verifies:
+   - `main.pdf` exists and reports exact page count (`pdfinfo`),
+   - zero LaTeX fatal errors (`!`),
+   - zero `Undefined` references/citations or `Rerun` warnings,
+   - zero `Overfull \hbox` warnings above the threshold (`2.0 pt` default),
+   - zero raw non-ASCII Unicode math/arrow/dash glyphs inside `.tex` sources, and
+   - zero forbidden `\resizebox` + `tabularx` combinations.
+
+3. **Rasterize key pages to PNG for visual inspection:**
+   ```bash
+   .agents/skills/latex-visual-qa/scripts/render_pdf_pages.sh \
+     /path/to/report_dir/main.pdf /tmp/report_preview 1 13 20-23
+   ```
+   *(Omit trailing page specs to render all pages.)*
+
+4. **Visual Inspection Checklist (inspect PNGs with image-reading tool):**
+   - **Title Page:** Clean vertical balance, zero overflow of metadata box, legible non-intrusive watermark (`TECHNICAL REPORT`).
+   - **Every TikZ Diagram:** Zero overlapping boxes, zero backward-turning or clipped arrows, arrows cleanly clear nearby boxes, text comfortably fits inside rounded rectangles/cylinders.
+   - **Every PGFPlots Chart:** Legends, panel titles, axis labels, bar value numbers, and scatter point callouts have clean breathing room with zero collisions.
+   - **Dense Tables & Callout Boxes:** Headers align with data, `tcolorbox` breaks cleanly, zero overflowing `\texttt{}` identifiers.
+
+5. **Clean up temporary preview PNGs** (`rm -rf /tmp/report_preview`) once verified.

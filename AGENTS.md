@@ -1,0 +1,68 @@
+# Agent Instructions for Technical LaTeX Reports & Scientific Writing
+
+This workspace defines operating rules and reusable modular skills (under `.agents/skills/`) for producing publication-grade, beginner-accessible LaTeX technical reports from real software repositories—while keeping a clean, extensible layout for future academic paper skills.
+
+---
+
+## 1. Non-Negotiable Grounding & Accuracy Contract
+
+1. **Zero invented numbers, schemas, or claims:** Every hyperparameter, tensor shape, column name, file path, commit hash, PR number, validation metric, and ablation delta cited in `.tex` files MUST be directly verified from source files, JSON result ledgers, or git history in the target repository.
+2. **Preserve uncertainty & caveats explicitly:** If a validation panel had overlap/leakage before a fix, or a downstream submission has not yet been scored on an external leaderboard, state the exact scope and caveats in both prose and table captions.
+3. **Never touch unrelated project files:** Write report sources inside a dedicated report subdirectory (e.g., `<report_name>/main.tex` and `<report_name>/sections/*.tex`) and never overwrite existing unrelated workspace files.
+
+---
+
+## 2. Beginner-First Pedagogical Layering
+
+Assume an intelligent reader who knows general ML/engineering but is new to the specific scientific domain (e.g., computational chemistry, genomics, physics, systems):
+
+1. **Domain Primer First:** Before diving into model layers or loss equations, explain physical intuition inside a `primerbox` or dedicated Section 1 (units, symmetries, core metrics, domain pitfalls).
+2. **Worked Numerical Example Before/Alongside Equations:** Pair non-trivial ranking formulas, z-score flips, or physical mass/unit transformations with concrete 2-row numerical walk-throughs.
+3. **Architecture & Dataflow Concreteness:** Never summarize a multi-stage model as a vague one-liner. Specify exact inputs, tensor shapes/resolutions, feature families, ensembling weights, fallback triggers, and exact code paths (`\code{src/...}`).
+4. **Leakage & Engineering Pitfalls (`pitfallbox`):** Explicitly call out subtle failure modes discovered in the repo (inverted tree splits from zero-overlap pools, silent fallback bugs, OOM chunks, stale global sets).
+
+---
+
+## 3. Strict `pdflatex` & Typography Hygiene
+
+1. **Zero Raw Unicode Math/Symbols in `.tex`:** Never write raw `→`, `↔`, `×`, `≥`, `≤`, `—` (except standard `--` / `---`), `±`, or Greek glyphs inside `pdflatex` `.tex` files. Use LaTeX commands (`\to`, `\leftrightarrow`, `\times`, `\ge`, `\le`, `\pm`, `---`, `--`) inside `$...$` or standard macros.
+2. **Escape Special Characters:** Always escape `&`, `_`, `%`, `#`, `^` outside math mode (`\&`, `\_`, `\%`, `\#`, `\^`), including inside `\section{}`, `\paragraph{}`, `\caption{}`, table cells, and TikZ nodes! Unescaped `&` in `\paragraph{A & B}` breaks compilation with `Misplaced alignment tab character`.
+3. **Code Formatting & Wrapping:** Load `\usepackage[htt]{hyphenat}` and define `\newcommand{\code}[1]{\texttt{#1}}`. Insert `\allowbreak` inside extra-long CamelCase or underscored identifiers inside narrow table columns.
+4. **Booktabs-Only Tables (Zero Vertical Rules):**
+   - Use `\toprule`, `\midrule`, `\bottomrule` from `booktabs`. Never use `|` vertical borders.
+   - Use `tabularx{\linewidth}` with ragged-right `p{...}` + `Y` (`>{\raggedright\arraybackslash}X`) columns, OR wrap a fixed-column `tabular` inside `\resizebox{\linewidth}{!}{...}`. **NEVER wrap `tabularx` inside `\resizebox`** (triggers `Package array Error`).
+   - Add a concise optional `[short caption]` whenever a table or figure caption is long so `\listoftables` / `\listoffigures` never produce overfull hboxes.
+5. **PDF Bookmark Safety (`hyperref`):** Wrap any math in headings with `\texorpdfstring{$...$}{ascii}`, e.g., `\texorpdfstring{$\to$}{->}`.
+6. **Watermarks for Internal/Technical Reports:** For standalone technical reports (not camera-ready papers), configure `\usepackage{draftwatermark}` with a light non-intrusive tint (`\SetWatermarkScale{0.42}`, `\SetWatermarkAngle{45}`, `\SetWatermarkColor{PrimaryNavy!9}`).
+7. **Stale Auxiliary Cleanup:** If a syntax error aborts mid-run and corrupts `.toc`, `.lof`, `.lot`, or `.aux`, delete stale aux files before rerunning `latexmk`.
+
+---
+
+## 4. Mandatory Visual & Log QA Gate (No Unverified PDFs)
+
+A PDF is **not done** when `pdflatex` merely exits 0 once. Every report must pass all four checks:
+
+1. Clean multi-pass compilation via `latexmk -pdf -synctex=1 -interaction=nonstopmode -file-line-error main.tex`.
+2. Automated log audit (`audit_latex_build.py`): `0` fatal errors, `0` undefined references/citations, and `0` overfull hboxes exceeding `2.0 pt`.
+3. Rasterize the title page, every TikZ/PGFPlots figure page, and dense tables to PNG via `render_pdf_pages.sh` (`pdftoppm -png -r 130`).
+4. **Inspect rendered PNGs visually** for text overlap, clipped node labels, backward/cramped arrows, colliding legend/scatter annotations, watermark legibility, and page-break splits—fixing geometry in `.tex` and re-verifying until clean.
+
+---
+
+## 5. Skill Routing Table
+
+| Task | Activate Skill | Path |
+| :--- | :--- | :--- |
+| Synthesize a codebase into a modular, beginner-friendly LaTeX report | `repo-to-latex-report` | `.agents/skills/repo-to-latex-report/SKILL.md` |
+| Design collision-free TikZ pipelines & PGFPlots charts | `latex-diagram-design` | `.agents/skills/latex-diagram-design/SKILL.md` |
+| Compile, audit logs, render PNGs, and run visual QA | `latex-visual-qa` | `.agents/skills/latex-visual-qa/SKILL.md` |
+| Mine git commits, PRs, audits, and JSON ledgers into ablation tables | `git-pr-ablation-mining` | `.agents/skills/git-pr-ablation-mining/SKILL.md` |
+
+---
+
+## 6. Reserved Extension Namespace (Future Paper Skills)
+
+This repository separates **technical report skills** (above) from upcoming **academic paper skills**. Future additions should live under `.agents/skills/` using orthogonal, single-purpose folders:
+- `paper-drafting/` (IMRaD / NeurIPS / ICML / Bioinformatics paper structure and claim-to-evidence matrices)
+- `bibtex-citation-audit/` (verify DOIs, BibTeX keys, unused/missing citations, `biber`/`bibtex` checks)
+- `venue-formatting/` (two-column float placement, camera-ready page limits, anonymity/reproducibility checklists)
