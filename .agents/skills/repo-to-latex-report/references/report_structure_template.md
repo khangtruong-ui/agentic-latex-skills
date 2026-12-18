@@ -20,13 +20,31 @@ Use a clean multi-file layout under a dedicated folder (`<report_name>/`):
    - Metadata summary card (`tcolorbox`) listing source repo & commit range, competition/task, primary evaluation metric, headline result, and target audience.
    - Abstract summarizing what each section teaches.
    - `\tableofcontents`, `\listoffigures`, `\listoftables` on clean pages (`\newpage` separators).
-   - Optional watermark for reports:
+   - Multi-line background watermark for internal/technical reports (`\usepackage{eso-pic}`, placed after `\definecolor` definitions):
      ```latex
-     \usepackage{draftwatermark}
-     \SetWatermarkText{TECHNICAL REPORT}
-     \SetWatermarkScale{0.42}
-     \SetWatermarkAngle{45}
-     \SetWatermarkColor{PrimaryNavy!9}
+     \AddToShipoutPictureBG{%
+       \begin{tikzpicture}[remember picture, overlay]
+         \node[
+           rotate=45, anchor=center, align=center,
+           text=PrimaryNavy, opacity=0.085
+         ] at (current page.center) {%
+           {\sffamily\bfseries\fontsize{42}{48}\selectfont TECHNICAL REPORT}\\[0.35em]
+           {\sffamily\bfseries\fontsize{24}{28}\selectfont <Competition / Project Name>}\\[0.25em]
+           {\sffamily\fontsize{15}{18}\selectfont Compiled: \today}%
+         };
+       \end{tikzpicture}%
+     }
+     ```
+   - Breakable `algobox` style (`\usepackage{algpseudocode}`):
+     ```latex
+     \newtcolorbox{algobox}[1]{
+       enhanced, breakable,
+       colback=SoftGray, colframe=PrimaryNavy!80,
+       coltitle=white, fonttitle=\bfseries\small,
+       title={Pseudocode: #1},
+       boxrule=0.7pt, arc=3pt, left=7pt, right=7pt, top=5pt, bottom=5pt,
+       fontupper=\footnotesize
+     }
      ```
 
 2. **Section 1 — Domain Basics & Mathematical Primitives:**

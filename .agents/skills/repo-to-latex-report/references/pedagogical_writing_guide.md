@@ -9,13 +9,21 @@ For every non-trivial module (e.g., a dual-grid CNN, pairwise attention bias, or
 3. **Formal Specification:** Present the exact equations, tensor dimensions, tolerances, and model weights.
 4. **Source Code Anchor:** Point to exact file paths, class/function names, and JSON result keys (`\code{src/vnext\_model.py}`, `\code{results/phase4\_trials.json}`).
 
-## 2. Writing Style Rules
+## 2. Explicit Inputs + Formula & Pseudocode Rule
+Choose the clearest mathematical or algorithmic representation for each codebase component rather than burying operations inside long sentences:
+- **Use Explicit Input $\to$ Formula Blocks** for scoring functions, feature/prior composites, rank ensembles, losses, and indicator-based guards:
+  1. Bullet every input symbol with exact dimension, domain, and default parameter values (`z_q \in \mathbb{R}^D`, `\tau = 0.1`, `\lambda_{\text{pop}} = 0.25`).
+  2. Display clean, multi-line `align` equations (wrap long sums across lines with `\nonumber \\ &\quad +` so `audit_latex_build.py` sees zero overfull hboxes).
+- **Use Breakable `algobox` (`tcolorbox` + `algpseudocode`) Pseudocode** whenever behavior depends on sequential gating thresholds (`lib_max >= 0.90`), fallback branching (`if/elif/else`), iterative conflict resolution (cross-list `DEDUP`), or time/rerun safety guards. Always state `Inputs:` and `Output:` at the top of the box.
+
+## 3. Writing Style Rules
 - **Prefer explicit mechanisms over hand-waving:** Instead of *"post-layers refine candidates"*, write each layer's exact matching tolerance, threshold, cutoff, and empirical delta (`+0.0114 MRR@25`).
 - **Callout Boxes with Purpose:**
   - `primerbox` (soft blue): Domain intuition & worked numerical proofs.
   - `pitfallbox` (soft red): Data leakage, silent fallbacks, broken assumptions, OOM traps.
   - `keytakeaway` (soft teal): Section-level architectural synthesis.
-- **Formatting Hygiene Inside Prose:**
-  - Always italicize or `\code{}` exact column names and symbols consistently.
+  - `algobox` (soft gray + navy header): Concise, readable pseudocode for branching pipelines & gating logic.
+- **Formatting Hygiene Inside Prose & Pseudocode:**
+  - Always format exact column names and symbols consistently using `\code{...}` (never leave raw Markdown backticks in `.tex` files).
   - Never use raw Unicode arrows or symbols (`->`, `>=` in `\code{}` or `$\to$`, `$\ge$` in prose).
   - Add short optional captions `[Short Title]` on any table/figure whose full caption exceeds ~1.5 lines so `\listoftables` and `\listoffigures` wrap cleanly without overfull hboxes.

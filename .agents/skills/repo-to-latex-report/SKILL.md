@@ -25,12 +25,12 @@ Turn a raw codebase and experiment archive into a structured, self-contained LaT
 ### Phase 2: Modular Scaffolding & Preamble Design
 Follow [`references/report_structure_template.md`](./references/report_structure_template.md):
 - Isolate the report in its own directory (e.g., `<project>_report/main.tex` + `sections/01_...tex` through `sections/06_...tex`).
-- Load `\usepackage[htt]{hyphenat}` (`\allowbreak` + wrappable `\code{}`), `lmodern`, `microtype`, `booktabs`, `tabularx`, `longtable`, `tikz`, `pgfplots` (`\pgfplotsset{compat=1.18}`), `tcolorbox` (`primerbox`, `pitfallbox`, `keytakeaway`), `hyperref`, and `cleveref`.
-- For non-camera-ready internal or technical reports, add `\usepackage{draftwatermark}` (`TECHNICAL REPORT`, light accent tint `PrimaryNavy!9`, scale `0.42`, angle `45`) right after `\definecolor` definitions.
+- Load `\usepackage[htt]{hyphenat}` (`\allowbreak` + wrappable `\code{}`), `lmodern`, `microtype`, `booktabs`, `tabularx`, `longtable`, `tikz`, `pgfplots` (`\pgfplotsset{compat=1.18}`), `eso-pic`, `algpseudocode`, `tcolorbox` (`primerbox`, `pitfallbox`, `keytakeaway`, `algobox`), `hyperref`, and `cleveref`.
+- For non-camera-ready internal or technical reports, add a 3-line diagonal background watermark via `\AddToShipoutPictureBG` (`eso-pic` + TikZ) showing `TECHNICAL REPORT`, the competition or project name, and `Compiled: \today` (`opacity=0.085`).
 
 ### Phase 3: Pedagogical Writing & Deep Technical Concreteness
 Follow [`references/pedagogical_writing_guide.md`](./references/pedagogical_writing_guide.md):
-- **Never abstract multi-stage systems into vague summaries.** Document exact tensor shapes, bin counts/resolutions, feature families, ensemble weights, fallback windows, time guards, and file paths.
+- **Formula-First + Explicit Inputs + Pseudocode:** Never bury mathematical scoring operations or conditional routing inside prose paragraphs. For scoring models, priors, and losses, explicitly declare every input (shapes, units, hyperparameters) and write the exact equation. Where formulas alone cannot express thresholds, early-exit guards, or deduplication priority, render structured pseudocode inside an `algobox` (`tcolorbox` + `algpseudocode`).
 - **Pair formulas with intuition:** precede dense mathematical notation with a plain-English `primerbox` or worked numerical example showing *why* a mechanism works (e.g., why neutral-loss grids complement fragment grids, or why $W=1$ z-scoring can never flip a 2-isomer pair).
 - **Escape every TeX hazard:** zero raw Unicode arrows/operators (`\to`, `\times`, `\ge`, `\le` only), escape `& _ % # ^` outside math mode (especially inside `\paragraph{}` and `\caption{}`), and wrap heading math in `\texorpdfstring`.
 

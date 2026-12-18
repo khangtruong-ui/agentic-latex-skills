@@ -18,8 +18,9 @@ Assume an intelligent reader who knows general ML/engineering but is new to the 
 
 1. **Domain Primer First:** Before diving into model layers or loss equations, explain physical intuition inside a `primerbox` or dedicated Section 1 (units, symmetries, core metrics, domain pitfalls).
 2. **Worked Numerical Example Before/Alongside Equations:** Pair non-trivial ranking formulas, z-score flips, or physical mass/unit transformations with concrete 2-row numerical walk-throughs.
-3. **Architecture & Dataflow Concreteness:** Never summarize a multi-stage model as a vague one-liner. Specify exact inputs, tensor shapes/resolutions, feature families, ensembling weights, fallback triggers, and exact code paths (`\code{src/...}`).
-4. **Leakage & Engineering Pitfalls (`pitfallbox`):** Explicitly call out subtle failure modes discovered in the repo (inverted tree splits from zero-overlap pools, silent fallback bugs, OOM chunks, stale global sets).
+3. **Explicit Input $\to$ Formula & Pseudocode Specifications:** For scoring models, metadata priors, losses, and multi-stage rerankers, never leave operations as dense prose. First declare every input variable, tensor shape, and hyperparameter explicitly, then show the exact governing equation. Whenever gating thresholds, fallback branches, deduplication priority, or iterative loops cannot be read clearly as formulas alone, write structured pseudocode inside a breakable `algobox` (`tcolorbox` + `algpseudocode`) block.
+4. **Architecture & Dataflow Concreteness:** Specify exact inputs, tensor shapes/resolutions, feature families, ensembling weights, fallback triggers, and exact code paths (`\code{src/...}`).
+5. **Leakage & Engineering Pitfalls (`pitfallbox`):** Explicitly call out subtle failure modes discovered in the repo (inverted tree splits from zero-overlap pools, silent fallback bugs, OOM chunks, stale global sets).
 
 ---
 
@@ -33,7 +34,7 @@ Assume an intelligent reader who knows general ML/engineering but is new to the 
    - Use `tabularx{\linewidth}` with ragged-right `p{...}` + `Y` (`>{\raggedright\arraybackslash}X`) columns, OR wrap a fixed-column `tabular` inside `\resizebox{\linewidth}{!}{...}`. **NEVER wrap `tabularx` inside `\resizebox`** (triggers `Package array Error`).
    - Add a concise optional `[short caption]` whenever a table or figure caption is long so `\listoftables` / `\listoffigures` never produce overfull hboxes.
 5. **PDF Bookmark Safety (`hyperref`):** Wrap any math in headings with `\texorpdfstring{$...$}{ascii}`, e.g., `\texorpdfstring{$\to$}{->}`.
-6. **Watermarks for Internal/Technical Reports:** For standalone technical reports (not camera-ready papers), configure `\usepackage{draftwatermark}` with a light non-intrusive tint (`\SetWatermarkScale{0.42}`, `\SetWatermarkAngle{45}`, `\SetWatermarkColor{PrimaryNavy!9}`).
+6. **Watermarks for Internal/Technical Reports:** For standalone technical reports (not camera-ready papers), configure a subtle 3-line diagonal background watermark using `eso-pic` (`\AddToShipoutPictureBG`) + TikZ displaying the document label (`TECHNICAL REPORT`), competition/project name, and automatic compilation date (`Compiled: \today`) at low opacity (`0.085`).
 7. **Stale Auxiliary Cleanup:** If a syntax error aborts mid-run and corrupts `.toc`, `.lof`, `.lot`, or `.aux`, delete stale aux files before rerunning `latexmk`.
 
 ---

@@ -40,9 +40,9 @@ Never rely solely on `pdflatex` returning exit code 0 on an old cached run. Run 
    *(Omit trailing page specs to render all pages.)*
 
 4. **Visual Inspection Checklist (inspect PNGs with image-reading tool):**
-   - **Title Page:** Clean vertical balance, zero overflow of metadata box, legible non-intrusive watermark (`TECHNICAL REPORT`).
+   - **Title Page & Watermark:** Clean vertical balance, zero overflow of metadata box, legible 3-line diagonal watermark (`TECHNICAL REPORT` / competition or project name / `Compiled: \today`) sitting behind content cleanly.
    - **Every TikZ Diagram:** Zero overlapping boxes, zero backward-turning or clipped arrows, arrows cleanly clear nearby boxes, text comfortably fits inside rounded rectangles/cylinders.
    - **Every PGFPlots Chart:** Legends, panel titles, axis labels, bar value numbers, and scatter point callouts have clean breathing room with zero collisions.
-   - **Dense Tables & Callout Boxes:** Headers align with data, `tcolorbox` breaks cleanly, zero overflowing `\texttt{}` identifiers.
+   - **Formulas, `algobox` Pseudocode & Tables:** Displayed equations fit within text margins without overflow, `algobox` blocks indent and break cleanly across pages, table headers align with data, and `\texttt{}` identifiers wrap properly.
 
 5. **Clean up temporary preview PNGs** (`rm -rf /tmp/report_preview`) once verified.
