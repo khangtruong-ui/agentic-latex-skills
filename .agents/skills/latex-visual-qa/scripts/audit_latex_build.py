@@ -28,23 +28,35 @@ RAW_UNICODE_HAZARDS = {
 OVERFULL_RE = re.compile(r"Overfull \\hbox \(([0-9.]+)pt too wide\)")
 
 
-def audit_tex_sources(root: Path) -> Tuple[List[str], List[str]]:
+def audit_tex_sources(root: Path) -> Tuple[List[str], List[str], List[str]]:
     unicode_hits: List[str] = []
     resize_tabularx_hits: List[str] = []
+    table_footnote_hits: List[str] = []
+    tab_env_re = re.compile(r"\\(begin|end)\{(tabularx?|longtable)\}")
+    footnote_re = re.compile(r"\\(?:footnote|refnote)\s*(?:\[[^\]]*\])?\{")
 
     for tex in sorted(root.rglob("*.tex")):
         lines = tex.read_text(encoding="utf-8", errors="replace").splitlines()
         joined = "\n".join(lines)
         if re.search(r"\\resizebox\{[^}]*\}\{[^}]*\}\s*\{%\s*\\begin\{tabularx\}", joined, re.DOTALL):
             resize_tabularx_hits.append(str(tex.relative_to(root)))
+        tab_depth = 0
         for idx, line in enumerate(lines, start=1):
             stripped = line.lstrip()
             if stripped.startswith("%"):
                 continue
+            code = re.split(r"(?<!\\)%", line, maxsplit=1)[0]
+            for m in tab_env_re.finditer(code):
+                if m.group(1) == "begin":
+                    tab_depth += 1
+                else:
+                    tab_depth = max(0, tab_depth - 1)
+            if tab_depth > 0 and footnote_re.search(code):
+                table_footnote_hits.append(f"{tex.relative_to(root)}:{idx}: \\footnote/\\refnote inside tabular/longtable")
             for ch, repl in RAW_UNICODE_HAZARDS.items():
-                if ch in line:
+                if ch in code:
                     unicode_hits.append(f"{tex.relative_to(root)}:{idx}: raw '{ch}' (use {repl})")
-    return unicode_hits, resize_tabularx_hits
+    return unicode_hits, resize_tabularx_hits, table_footnote_hits
 
 
 def audit_log(log_path: Path, max_overfull_pt: float) -> dict:
@@ -106,7 +118,7 @@ def main() -> int:
         return 2
 
     log_res = audit_log(log_path, args.max_overfull_pt)
-    uni_hits, rtx_hits = audit_tex_sources(report_dir)
+    uni_hits, rtx_hits, tfn_hits = audit_tex_sources(report_dir)
     pages = get_pdf_pages(pdf_path)
     size_bytes = pdf_path.stat().st_size
 
@@ -117,6 +129,7 @@ def main() -> int:
     print(f"Overfull hboxes > {args.max_overfull_pt:.1f}pt: {len(log_res['overfull_bad'])} (minor <= {args.max_overfull_pt:.1f}pt: {len(log_res['overfull_minor'])})")
     print(f"Raw Unicode hazards in .tex: {len(uni_hits)}")
     print(f"Forbidden resizebox+tabularx: {len(rtx_hits)}")
+    print(f"Footnotes inside tabular/longtable: {len(tfn_hits)}")
 
     failed = any(
         [
@@ -126,6 +139,7 @@ def main() -> int:
             log_res["overfull_bad"],
             uni_hits,
             rtx_hits,
+            tfn_hits,
         ]
     )
 
@@ -136,6 +150,7 @@ def main() -> int:
         ("OVERFULL HBOXES", log_res["overfull_bad"]),
         ("RAW UNICODE IN .TEX", uni_hits),
         ("RESIZEBOX + TABULARX", rtx_hits),
+        ("FOOTNOTES INSIDE TABLES", tfn_hits),
     ]:
         if items:
             print(f"\n--- {label} ---")

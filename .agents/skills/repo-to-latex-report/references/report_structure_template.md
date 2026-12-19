@@ -17,9 +17,13 @@ Use a clean multi-file layout under a dedicated folder (`<report_name>/`):
 ## Recommended Section Blueprint
 
 1. **Title Page + Frontmatter (`main.tex`):**
-   - Metadata summary card (`tcolorbox`) listing source repo & commit range, competition/task, primary evaluation metric, headline result, and target audience.
+   - Metadata summary card (`tcolorbox` + `tabularx`) listing source repo (as inline `\href{<repo_url>}{\code{<repo_name>}}`) & commit range, competition/task (as inline `\href{<competition_url>}{...}`), primary evaluation metric, headline result, and target audience. Never use `\footnote`/`\refnote` inside the metadata card.
    - Abstract summarizing what each section teaches.
    - `\tableofcontents`, `\listoffigures`, `\listoftables` on clean pages (`\newpage` separators).
+   - Clickable reference-footnote helper macro (requires `hyperref`):
+     ```latex
+     \newcommand{\refnote}[2]{\footnote{\href{#1}{#2}}}
+     ```
    - Multi-line background watermark for internal/technical reports (`\usepackage{eso-pic}`, placed after `\definecolor` definitions):
      ```latex
      \AddToShipoutPictureBG{%

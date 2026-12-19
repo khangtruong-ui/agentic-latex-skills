@@ -39,3 +39,13 @@ Diagrams show high-level connectivity, not mathematical semantics. Use this boun
   - Always format exact column names and symbols consistently using `\code{...}` (never leave raw Markdown backticks in `.tex` files).
   - Never use raw Unicode arrows or symbols (`->`, `>=` in `\code{}` or `$\to$`, `$\ge$` in prose).
   - Add short optional captions `[Short Title]` on any table/figure whose full caption exceeds ~1.5 lines so `\listoftables` and `\listoffigures` wrap cleanly without overfull hboxes.
+
+## 4. Grounded Reference Footnotes at First Introduction
+Newcomers reading a technical report benefit enormously from one-click links to the original papers, database portals, software docs, and upstream notebooks right where each concept first appears:
+- **Verify every URL/DOI before writing:** Confirm canonical DOIs, arXiv IDs, official documentation sites, and Kaggle/GitHub URLs via web search or the target repository's own metadata/notebooks. Never guess or hallucinate a DOI.
+- **Macro & Citation Format:** Define `\newcommand{\refnote}[2]{\footnote{\href{#1}{#2}}}` in the preamble and write concise citations in prose:
+  - *Good (in prose):* `...using \code{ICEBERG}\refnote{https://doi.org/10.1021/acs.analchem.3c05175}{Goldman, Li \& Coley, ICEBERG, \textit{Anal.\ Chem.} (2024); preprint \href{https://arxiv.org/abs/2304.13136}{arXiv:2304.13136}.}`
+  - *Good (title-page card):* `\textbf{Source Repository:} & \href{https://github.com/org/repo}{\code{repo}}`
+  - *Bad (lost/broken footnote):* Placing `\footnote` or `\refnote` inside `tabular`, `tabularx`, `\caption`, `figure`, or `tcolorbox`.
+- **TeX-Safe Escaping Inside `\refnote`:** Escape `&` (`\&`), `_` (`\_`), `%` (`\%`), and accents (`\"u`) in the displayed citation text. Use `\texttt{}` (or `\code{}`) cleanly for URLs/notebook slugs; avoid raw Unicode.
+- **One Anchor per Concept:** Attach the link at first meaningful introduction (typically Section 1 for domain basics, Section 2/3 for libraries & databases, and Section 4 for model architectures & upstream notebooks) rather than repeating the same footnote on every mention.
