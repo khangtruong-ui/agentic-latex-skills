@@ -64,11 +64,13 @@ Use a clean multi-file layout under a dedicated folder (`<report_name>/`):
 4. **Section 3 — Databases, Storage Indices, and Leakage Traps:**
    - Database taxonomy table + orthogonal `3x3` system interaction diagram (`tikz`).
    - Exact windowing tolerances, `searchsorted` mechanics, tiered deduplication order, lazy featurization, and concrete database leakage bugs (`pitfallbox`).
+   - Dedicated `primerbox` defining cross-section gating variables (e.g., `lib_max` / Parquet column `library_max`) **once** with physical meaning, valid range, storage aliases, and missing-value default before their first formula/flowchart use.
 
 5. **Section 4 — Multi-Generation Architecture & Production Dataflow:**
    - Chronological or generational breakdown (`Generation 1 -> Generation 2 -> Generation 3`).
-   - Architecture diagrams (`tikz`) for each major generation + end-to-end production pipeline + Rank-1 / decision logic flowchart.
+   - Architecture diagrams (`tikz`) for each major generation + end-to-end production pipeline + Rank-1 / decision logic flowchart (explicitly clarifying physical cell order vs.\ effective per-query routing).
    - Tables enumerating model hyperparameters, checkpoint names, feature counts, coverage-adaptive fusion weights, and GPU telemetry.
+   - Explicit symbol/indexing declarations (`0-` vs.\ `1-indexed`, z-score scope, `NaN` vs.\ zero-fill) and plain-English glosses beneath any file/snapshot predicates.
 
 6. **Section 5 — Commit / PR History & Quantitative Ablation Study:**
    - Master PR-by-PR chronological table linking code changes to metric jumps.
@@ -77,4 +79,4 @@ Use a clean multi-file layout under a dedicated folder (`<report_name>/`):
 
 7. **Section 6 — Engineering Lessons & Alphabetical Glossary:**
    - Distilled scientific & systems lessons (profiling bottlenecks, GPU residency vs. CPU stalls, fail-closed production guards).
-   - Alphabetical `longtable` glossary defining domain and codebase acronyms for onboarding readers.
+   - Alphabetical `longtable` glossary defining domain and codebase acronyms, **plus every recurring gating scalar, stratum label, composite proxy metric, key/rawkey distinction, and primary intermediate artifact**.

@@ -30,8 +30,10 @@ Never rely solely on `pdflatex` returning exit code 0 on an old cached run. Run 
    - zero `Undefined` references/citations or `Rerun` warnings,
    - zero `Overfull \hbox` warnings above the threshold (`2.0 pt` default),
    - zero raw non-ASCII Unicode math/arrow/dash glyphs inside `.tex` sources,
-   - zero forbidden `\resizebox` + `tabularx` combinations, and
-   - zero bare `\footnote` or `\refnote` macros placed inside `tabular`/`tabularx` environments (where footnotes silently vanish or misplace).
+   - zero forbidden `\resizebox` + `tabularx` combinations,
+   - zero bare `\footnote` or `\refnote` macros placed inside `tabular`/`tabularx`/`longtable`, `tcolorbox`/`primerbox`/`pitfallbox`/`keytakeaway`/`algobox`, or `\caption{...}` (where footnotes silently vanish or misplace),
+   - zero duplicate `\label{...}` keys across `.tex` files, and
+   - every `algobox` block explicitly declares both `Inputs:` and `Output:` (or `Outputs:`).
 
 3. **Rasterize key pages to PNG for visual inspection:**
    ```bash
@@ -45,6 +47,7 @@ Never rely solely on `pdflatex` returning exit code 0 on an old cached run. Run 
    - **Every TikZ Diagram:** Zero overlapping boxes, zero backward-turning or clipped arrows, arrows cleanly clear nearby boxes, text comfortably fits inside rounded rectangles/cylinders.
    - **Every PGFPlots Chart:** Legends, panel titles, axis labels, bar value numbers, and scatter point callouts have clean breathing room with zero collisions.
    - **Formulas, `algobox` Pseudocode & Tables:** Displayed equations fit within text margins without overflow, `algobox` blocks indent and break cleanly across pages, table headers align with data, and `\texttt{}` identifiers wrap properly.
+   - **Symbol, Indexing & Equation Self-Containment:** Cross-section gating variables (e.g., `lib_max`/`library_max`) and snapshot predicates are clearly defined without circular references, 0- vs.\ 1-indexing and z-score normalization scopes are stated near equations, symbols do not collide across sections, and recurring terms appear in the Glossary.
    - **Footnotes & Reference Links:** Clickable footnote blocks sit cleanly above the page footer with crisp separator rules, zero overfull long URLs/DOIs, and zero collision with the watermark or page numbers.
 
 5. **Clean up temporary preview PNGs** (`rm -rf /tmp/report_preview`) once verified.

@@ -28,35 +28,66 @@ RAW_UNICODE_HAZARDS = {
 OVERFULL_RE = re.compile(r"Overfull \\hbox \(([0-9.]+)pt too wide\)")
 
 
-def audit_tex_sources(root: Path) -> Tuple[List[str], List[str], List[str]]:
+def audit_tex_sources(root: Path) -> Tuple[List[str], List[str], List[str], List[str], List[str]]:
     unicode_hits: List[str] = []
     resize_tabularx_hits: List[str] = []
-    table_footnote_hits: List[str] = []
+    bad_footnote_hits: List[str] = []
+    dup_label_hits: List[str] = []
+    algobox_contract_hits: List[str] = []
     tab_env_re = re.compile(r"\\(begin|end)\{(tabularx?|longtable)\}")
+    box_env_re = re.compile(r"\\(begin|end)\{(tcolorbox|primerbox|pitfallbox|keytakeaway|algobox)\}")
     footnote_re = re.compile(r"\\(?:footnote|refnote)\s*(?:\[[^\]]*\])?\{")
+    caption_re = re.compile(r"\\caption\s*(?:\[[^\]]*\])?\{")
+    label_re = re.compile(r"\\label\{([^}]+)\}")
+    labels_seen: dict[str, str] = {}
 
     for tex in sorted(root.rglob("*.tex")):
+        rel = str(tex.relative_to(root))
         lines = tex.read_text(encoding="utf-8", errors="replace").splitlines()
         joined = "\n".join(lines)
         if re.search(r"\\resizebox\{[^}]*\}\{[^}]*\}\s*\{%\s*\\begin\{tabularx\}", joined, re.DOTALL):
-            resize_tabularx_hits.append(str(tex.relative_to(root)))
+            resize_tabularx_hits.append(rel)
+
+        # Check algobox Inputs/Output contract
+        for m in re.finditer(r"\\begin\{algobox\}(.*?)\\end\{algobox\}", joined, re.DOTALL):
+            body = m.group(1)
+            line_no = joined[: m.start()].count("\n") + 1
+            missing = []
+            if "Inputs:" not in body:
+                missing.append("Inputs:")
+            if "Output:" not in body and "Outputs:" not in body:
+                missing.append("Output:")
+            if missing:
+                algobox_contract_hits.append(f"{rel}:{line_no}: algobox missing {', '.join(missing)}")
+
         tab_depth = 0
+        box_depth = 0
         for idx, line in enumerate(lines, start=1):
             stripped = line.lstrip()
             if stripped.startswith("%"):
                 continue
             code = re.split(r"(?<!\\)%", line, maxsplit=1)[0]
             for m in tab_env_re.finditer(code):
-                if m.group(1) == "begin":
-                    tab_depth += 1
+                tab_depth = tab_depth + 1 if m.group(1) == "begin" else max(0, tab_depth - 1)
+            for m in box_env_re.finditer(code):
+                box_depth = box_depth + 1 if m.group(1) == "begin" else max(0, box_depth - 1)
+            if footnote_re.search(code):
+                if tab_depth > 0:
+                    bad_footnote_hits.append(f"{rel}:{idx}: \\footnote/\\refnote inside tabular/longtable")
+                elif box_depth > 0:
+                    bad_footnote_hits.append(f"{rel}:{idx}: \\footnote/\\refnote inside tcolorbox/callout")
+                elif caption_re.search(code):
+                    bad_footnote_hits.append(f"{rel}:{idx}: \\footnote/\\refnote inside \\caption")
+            for lm in label_re.finditer(code):
+                lbl = lm.group(1).strip()
+                if lbl in labels_seen:
+                    dup_label_hits.append(f"{rel}:{idx}: duplicate \\label{{{lbl}}} (first at {labels_seen[lbl]})")
                 else:
-                    tab_depth = max(0, tab_depth - 1)
-            if tab_depth > 0 and footnote_re.search(code):
-                table_footnote_hits.append(f"{tex.relative_to(root)}:{idx}: \\footnote/\\refnote inside tabular/longtable")
+                    labels_seen[lbl] = f"{rel}:{idx}"
             for ch, repl in RAW_UNICODE_HAZARDS.items():
                 if ch in code:
-                    unicode_hits.append(f"{tex.relative_to(root)}:{idx}: raw '{ch}' (use {repl})")
-    return unicode_hits, resize_tabularx_hits, table_footnote_hits
+                    unicode_hits.append(f"{rel}:{idx}: raw '{ch}' (use {repl})")
+    return unicode_hits, resize_tabularx_hits, bad_footnote_hits, dup_label_hits, algobox_contract_hits
 
 
 def audit_log(log_path: Path, max_overfull_pt: float) -> dict:
@@ -118,7 +149,7 @@ def main() -> int:
         return 2
 
     log_res = audit_log(log_path, args.max_overfull_pt)
-    uni_hits, rtx_hits, tfn_hits = audit_tex_sources(report_dir)
+    uni_hits, rtx_hits, bfn_hits, dup_lbl_hits, algo_hits = audit_tex_sources(report_dir)
     pages = get_pdf_pages(pdf_path)
     size_bytes = pdf_path.stat().st_size
 
@@ -129,7 +160,9 @@ def main() -> int:
     print(f"Overfull hboxes > {args.max_overfull_pt:.1f}pt: {len(log_res['overfull_bad'])} (minor <= {args.max_overfull_pt:.1f}pt: {len(log_res['overfull_minor'])})")
     print(f"Raw Unicode hazards in .tex: {len(uni_hits)}")
     print(f"Forbidden resizebox+tabularx: {len(rtx_hits)}")
-    print(f"Footnotes inside tabular/longtable: {len(tfn_hits)}")
+    print(f"Misplaced footnotes (table/box/caption): {len(bfn_hits)}")
+    print(f"Duplicate labels: {len(dup_lbl_hits)}")
+    print(f"Algobox missing Inputs/Output: {len(algo_hits)}")
 
     failed = any(
         [
@@ -139,7 +172,9 @@ def main() -> int:
             log_res["overfull_bad"],
             uni_hits,
             rtx_hits,
-            tfn_hits,
+            bfn_hits,
+            dup_lbl_hits,
+            algo_hits,
         ]
     )
 
@@ -150,7 +185,9 @@ def main() -> int:
         ("OVERFULL HBOXES", log_res["overfull_bad"]),
         ("RAW UNICODE IN .TEX", uni_hits),
         ("RESIZEBOX + TABULARX", rtx_hits),
-        ("FOOTNOTES INSIDE TABLES", tfn_hits),
+        ("MISPLACED FOOTNOTES", bfn_hits),
+        ("DUPLICATE LABELS", dup_lbl_hits),
+        ("ALGOBOX CONTRACT", algo_hits),
     ]:
         if items:
             print(f"\n--- {label} ---")

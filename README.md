@@ -23,13 +23,13 @@ agentic-latex-skills/
 ## Skills Included
 
 1. **`repo-to-latex-report`** ([`SKILL.md`](.agents/skills/repo-to-latex-report/SKILL.md))
-   Modular report blueprint covering domain primers, worked numerical examples, exact I/O & Parquet/binary schemas, database interactions, multi-generation architectures, PDF watermarks, and beginner glossaries. Includes [`report_structure_template.md`](.agents/skills/repo-to-latex-report/references/report_structure_template.md) and [`pedagogical_writing_guide.md`](.agents/skills/repo-to-latex-report/references/pedagogical_writing_guide.md).
+   Modular report blueprint covering domain primers, worked numerical examples, exact I/O & Parquet/binary schemas, database interactions, multi-generation architectures, PDF watermarks, zero-ambiguity symbol/indexing audit passes, and beginner glossaries. Includes [`report_structure_template.md`](.agents/skills/repo-to-latex-report/references/report_structure_template.md) and [`pedagogical_writing_guide.md`](.agents/skills/repo-to-latex-report/references/pedagogical_writing_guide.md).
 
 2. **`latex-diagram-design`** ([`SKILL.md`](.agents/skills/latex-diagram-design/SKILL.md))
    Battle-tested TikZ & PGFPlots rules that prevent cramped/backward arrows, node overlaps behind cross-branch connectors, PGFPlots legend/label collisions, and `tabularx`/`\resizebox` errors. Includes [`tikz_pgfplots_rules.md`](.agents/skills/latex-diagram-design/references/tikz_pgfplots_rules.md).
 
 3. **`latex-visual-qa`** ([`SKILL.md`](.agents/skills/latex-visual-qa/SKILL.md))
-   Automated post-build quality gate combining multi-pass `latexmk`, [`audit_latex_build.py`](.agents/skills/latex-visual-qa/scripts/audit_latex_build.py) (catches fatal errors, undefined refs/citations, overfull hboxes $> 2\text{ pt}$, raw UTF-8 hazards), and [`render_pdf_pages.sh`](.agents/skills/latex-visual-qa/scripts/render_pdf_pages.sh) (`pdftoppm`) for multimodal PNG inspection.
+   Automated post-build quality gate combining multi-pass `latexmk`, [`audit_latex_build.py`](.agents/skills/latex-visual-qa/scripts/audit_latex_build.py) (catches fatal errors, undefined refs/citations, overfull hboxes $> 2\text{ pt}$, raw UTF-8 hazards, misplaced footnotes in tables/boxes/captions, duplicate `\label{...}` keys, and `algobox` blocks missing `Inputs:`/`Output:`), and [`render_pdf_pages.sh`](.agents/skills/latex-visual-qa/scripts/render_pdf_pages.sh) (`pdftoppm`) for multimodal PNG inspection.
 
 4. **`git-pr-ablation-mining`** ([`SKILL.md`](.agents/skills/git-pr-ablation-mining/SKILL.md))
    Procedure and script ([`extract_git_pr_timeline.py`](.agents/skills/git-pr-ablation-mining/scripts/extract_git_pr_timeline.py)) for extracting commit/PR histories, distinguishing leaky vs. leak-free validation regimes, and building auditable progression tables directly from JSON trial logs.
