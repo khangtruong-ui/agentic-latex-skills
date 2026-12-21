@@ -1,6 +1,6 @@
 # Agent Instructions for Technical LaTeX Reports & Scientific Writing
 
-This workspace defines operating rules and reusable modular skills (under `.agents/skills/`) for producing publication-grade, beginner-accessible LaTeX technical reports from real software repositories—while keeping a clean, extensible layout for future academic paper skills.
+This workspace defines operating rules and reusable modular skills (under `.agents/skills/`) for producing both **publication-grade, beginner-accessible LaTeX technical reports** and **concise, reader-first two-column academic papers** from real software repositories and experiment archives.
 
 ---
 
@@ -37,7 +37,9 @@ Assume an intelligent reader who knows general ML/engineering but is new to the 
    - Use `tabularx{\linewidth}` with ragged-right `p{...}` + `Y` (`>{\raggedright\arraybackslash}X`) columns, OR wrap a fixed-column `tabular` inside `\resizebox{\linewidth}{!}{...}`. **NEVER wrap `tabularx` inside `\resizebox`** (triggers `Package array Error`).
    - Add a concise optional `[short caption]` whenever a table or figure caption is long so `\listoftables` / `\listoffigures` never produce overfull hboxes.
 5. **PDF Bookmark Safety (`hyperref`):** Wrap any math in headings with `\texorpdfstring{$...$}{ascii}`, e.g., `\texorpdfstring{$\to$}{->}`.
-6. **Watermarks for Internal/Technical Reports:** For standalone technical reports (not camera-ready papers), configure a subtle 3-line diagonal background watermark using `eso-pic` (`\AddToShipoutPictureBG`) + TikZ displaying the document label (`TECHNICAL REPORT`), competition/project name, and automatic compilation date (`Compiled: \today`) at low opacity (`0.085`).
+6. **Watermarks & References (Report vs.\ Academic Paper):**
+   - *Technical reports* (`technical-report.tex` -> `technical-report.pdf`): configure a subtle 3-line diagonal background watermark using `eso-pic` (`\AddToShipoutPictureBG`) + TikZ displaying `TECHNICAL REPORT`, project name, and `Compiled: \today` (`opacity=0.085`), plus clickable `\refnote{URL}{Citation}` footnotes in prose.
+   - *Academic papers* (`paper.tex` -> `paper.pdf`): **zero watermarks**, zero TOC/LOF/LOT, zero colored `tcolorbox` banners; use two-column preprint layout (`dblfloatfix`, `flushend`), distinct `\label` prefixes (`sec:p-*`, `fig:p-*`, ...), and formal BibTeX (`references.bib` + `natbib` + `unsrtnat` + `\cite{}`) audited with `audit_bibtex.py`.
 7. **Stale Auxiliary Cleanup:** If a syntax error aborts mid-run and corrupts `.toc`, `.lof`, `.lot`, or `.aux`, delete stale aux files before rerunning `latexmk`.
 
 ---
@@ -58,15 +60,15 @@ A PDF is **not done** when `pdflatex` merely exits 0 once. Every report must pas
 | Task | Activate Skill | Path |
 | :--- | :--- | :--- |
 | Synthesize a codebase into a modular, beginner-friendly LaTeX report | `repo-to-latex-report` | `.agents/skills/repo-to-latex-report/SKILL.md` |
+| Distill a codebase or report into a concise, reader-first academic paper | `paper-drafting` | `.agents/skills/paper-drafting/SKILL.md` |
+| Build and audit grounded BibTeX bibliographies (`references.bib`, `.blg`) | `bibtex-citation-audit` | `.agents/skills/bibtex-citation-audit/SKILL.md` |
+| Format two-column preprints, spanning floats, URL wrapping & balancing | `venue-formatting` | `.agents/skills/venue-formatting/SKILL.md` |
 | Design collision-free TikZ pipelines & PGFPlots charts | `latex-diagram-design` | `.agents/skills/latex-diagram-design/SKILL.md` |
-| Compile, audit logs, render PNGs, and run visual QA | `latex-visual-qa` | `.agents/skills/latex-visual-qa/SKILL.md` |
+| Compile, audit logs (`.log`/`.blg`, `--stem`), render PNGs & visual QA | `latex-visual-qa` | `.agents/skills/latex-visual-qa/SKILL.md` |
 | Mine git commits, PRs, audits, and JSON ledgers into ablation tables | `git-pr-ablation-mining` | `.agents/skills/git-pr-ablation-mining/SKILL.md` |
 
 ---
 
-## 6. Reserved Extension Namespace (Future Paper Skills)
+## 6. Dual-Document Convention (Technical Report + Academic Paper)
 
-This repository separates **technical report skills** (above) from upcoming **academic paper skills**. Future additions should live under `.agents/skills/` using orthogonal, single-purpose folders:
-- `paper-drafting/` (IMRaD / NeurIPS / ICML / Bioinformatics paper structure and claim-to-evidence matrices)
-- `bibtex-citation-audit/` (verify DOIs, BibTeX keys, unused/missing citations, `biber`/`bibtex` checks)
-- `venue-formatting/` (two-column float placement, camera-ready page limits, anonymity/reproducibility checklists)
+When a single project directory houses both an exhaustive onboarding manual and a distilled research paper, keep distinct entry stems (`technical-report.tex` / `technical-report.pdf` + `sections/` alongside `paper.tex` / `paper.pdf` + `paper_sections/` + `references.bib`), use non-overlapping `\label{...}` prefixes, and always pass `--stem <name>` to `audit_latex_build.py` and `audit_bibtex.py`.

@@ -1,6 +1,6 @@
 # agentic-latex-skills
 
-Agent instructions (`AGENTS.md`) and modular skills (`.agents/skills/`) for turning complex codebases, git histories, and experiment ledgers into thoroughly grounded, visually verified LaTeX technical reports—and structured cleanly for future academic paper writing skills.
+Agent instructions (`AGENTS.md`) and modular skills (`.agents/skills/`) for turning complex codebases, git histories, and experiment ledgers into thoroughly grounded, visually verified **LaTeX technical reports** and **concise two-column academic papers**.
 
 ---
 
@@ -13,8 +13,11 @@ agentic-latex-skills/
 └── .agents/
     └── skills/
         ├── repo-to-latex-report/       # End-to-end modular report synthesis workflow & style templates
+        ├── paper-drafting/             # Report-to-paper distillation, IMRaD narrative & 2-col template
+        ├── bibtex-citation-audit/      # Grounded BibTeX verifier (keys, fields, escaping, .blg)
+        ├── venue-formatting/           # Two-column float placement, math breaks, URL wrapping & balance
         ├── latex-diagram-design/       # Collision-free TikZ architecture flows & PGFPlots charts
-        ├── latex-visual-qa/            # Log auditor (Python) + PNG rasterizer (Bash) + inspection loop
+        ├── latex-visual-qa/            # Stem-scoped .log/.blg auditor + PNG rasterizer + visual QA
         └── git-pr-ablation-mining/     # Git/PR/JSON metric miner -> timelines & verified ablation tables
 ```
 
@@ -25,13 +28,22 @@ agentic-latex-skills/
 1. **`repo-to-latex-report`** ([`SKILL.md`](.agents/skills/repo-to-latex-report/SKILL.md))
    Modular report blueprint covering domain primers, worked numerical examples, exact I/O & Parquet/binary schemas, database interactions, multi-generation architectures, PDF watermarks, zero-ambiguity symbol/indexing audit passes, and beginner glossaries. Includes [`report_structure_template.md`](.agents/skills/repo-to-latex-report/references/report_structure_template.md) and [`pedagogical_writing_guide.md`](.agents/skills/repo-to-latex-report/references/pedagogical_writing_guide.md).
 
-2. **`latex-diagram-design`** ([`SKILL.md`](.agents/skills/latex-diagram-design/SKILL.md))
+2. **`paper-drafting`** ([`SKILL.md`](.agents/skills/paper-drafting/SKILL.md))
+   Distills a codebase or full technical report into a concise, reader-first academic paper (~8–12 two-column pages) with thesis-driven IMRaD flow, keep-vs.-omit editorial discipline, closed-form derivations, honest negative ablations, and dual-document layout conventions. Includes [`report_to_paper_guide.md`](.agents/skills/paper-drafting/references/report_to_paper_guide.md) and [`paper_template.tex`](.agents/skills/paper-drafting/references/paper_template.tex).
+
+3. **`bibtex-citation-audit`** ([`SKILL.md`](.agents/skills/bibtex-citation-audit/SKILL.md))
+   Grounded BibTeX hygiene workflow and script ([`audit_bibtex.py`](.agents/skills/bibtex-citation-audit/scripts/audit_bibtex.py)) verifying duplicate keys, required fields, unescaped `&`/`_` characters, missing or uncited citation keys across `\input`/`\include` trees, and `.blg` errors/warnings.
+
+4. **`venue-formatting`** ([`SKILL.md`](.agents/skills/venue-formatting/SKILL.md))
+   Two-column layout and float-engineering playbook covering `\columnwidth` vs.\ `figure*`/`table*` (`dblfloatfix`), narrow-column equation breaking, breakable bibliography URLs, and balanced final pages (`flushend`/`balance`).
+
+5. **`latex-diagram-design`** ([`SKILL.md`](.agents/skills/latex-diagram-design/SKILL.md))
    Battle-tested TikZ & PGFPlots rules that prevent cramped/backward arrows, node overlaps behind cross-branch connectors, PGFPlots legend/label collisions, and `tabularx`/`\resizebox` errors. Includes [`tikz_pgfplots_rules.md`](.agents/skills/latex-diagram-design/references/tikz_pgfplots_rules.md).
 
-3. **`latex-visual-qa`** ([`SKILL.md`](.agents/skills/latex-visual-qa/SKILL.md))
-   Automated post-build quality gate combining multi-pass `latexmk`, [`audit_latex_build.py`](.agents/skills/latex-visual-qa/scripts/audit_latex_build.py) (catches fatal errors, undefined refs/citations, overfull hboxes $> 2\text{ pt}$, raw UTF-8 hazards, misplaced footnotes in tables/boxes/captions, duplicate `\label{...}` keys, and `algobox` blocks missing `Inputs:`/`Output:`), and [`render_pdf_pages.sh`](.agents/skills/latex-visual-qa/scripts/render_pdf_pages.sh) (`pdftoppm`) for multimodal PNG inspection.
+6. **`latex-visual-qa`** ([`SKILL.md`](.agents/skills/latex-visual-qa/SKILL.md))
+   Automated post-build quality gate combining multi-pass `latexmk`, [`audit_latex_build.py`](.agents/skills/latex-visual-qa/scripts/audit_latex_build.py) (stem-scoped `\input`/`\include` tracing for multi-document directories, fatal errors, undefined refs/citations, BibTeX `.blg` checks, overfull hboxes $> 2\text{ pt}$, raw UTF-8 hazards, misplaced footnotes, duplicate `\label{...}` keys, and `algobox` `Inputs:`/`Output:` contracts), and [`render_pdf_pages.sh`](.agents/skills/latex-visual-qa/scripts/render_pdf_pages.sh) (`pdftoppm`) for multimodal PNG inspection.
 
-4. **`git-pr-ablation-mining`** ([`SKILL.md`](.agents/skills/git-pr-ablation-mining/SKILL.md))
+7. **`git-pr-ablation-mining`** ([`SKILL.md`](.agents/skills/git-pr-ablation-mining/SKILL.md))
    Procedure and script ([`extract_git_pr_timeline.py`](.agents/skills/git-pr-ablation-mining/scripts/extract_git_pr_timeline.py)) for extracting commit/PR histories, distinguishing leaky vs. leak-free validation regimes, and building auditable progression tables directly from JSON trial logs.
 
 ---
@@ -55,11 +67,14 @@ done
 
 ### Running the bundled verification utilities
 ```bash
-# Audit a compiled LaTeX directory
-python3 .agents/skills/latex-visual-qa/scripts/audit_latex_build.py /path/to/report_dir
+# Audit a compiled technical report or academic paper (stem-scoped)
+python3 .agents/skills/latex-visual-qa/scripts/audit_latex_build.py /path/to/report_dir --stem paper
+
+# Audit BibTeX entries, citations, escaping, and .blg diagnostics
+python3 .agents/skills/bibtex-citation-audit/scripts/audit_bibtex.py /path/to/report_dir --stem paper
 
 # Render specific pages for visual inspection
-.agents/skills/latex-visual-qa/scripts/render_pdf_pages.sh /path/to/report_dir/main.pdf /tmp/preview 1 13 20-23
+.agents/skills/latex-visual-qa/scripts/render_pdf_pages.sh /path/to/report_dir/paper.pdf /tmp/preview 1 3 5 7
 
 # Extract chronological commit & PR merge timeline from a source repository
 python3 .agents/skills/git-pr-ablation-mining/scripts/extract_git_pr_timeline.py /path/to/source_repo --limit 40
@@ -67,7 +82,7 @@ python3 .agents/skills/git-pr-ablation-mining/scripts/extract_git_pr_timeline.py
 
 ---
 
-## Roadmap (Planned Paper Skills)
-- `paper-drafting`: Conference/journal manuscript templates, claim-evidence matrices, and concise mathematical exposition.
-- `bibtex-citation-audit`: Bibliography hygiene, DOI/arXiv consistency, and uncited/missing key detection.
-- `venue-formatting`: Two-column float engineering, NeurIPS/ICML/Bioinformatics style compliance, and page-budget trimming.
+## Notes
+- For `unsrtnat`/BibTeX entries without a publication year (software, living web databases), use `year = {n.d.}` and `note = {Accessed YYYY}` rather than inventing a year.
+- Avoid naming custom TikZ node styles after reserved keys such as `out` or `in`; use `outbox`/`inp` instead.
+- For PGFPlots `nodes near coords` on steep curves, either place manual directional labels or add `fixed zerofill, precision=3` to prevent trailing-zero drops and line crossings.

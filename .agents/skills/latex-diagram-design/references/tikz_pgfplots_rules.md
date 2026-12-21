@@ -14,6 +14,7 @@ When two connected nodes `A` and `B` have nearly identical `x` coordinates—or 
 ### Palette & Typography Defaults
 - Keep `font=\scriptsize` inside TikZ nodes so boxes stay compact cleanly.
 - Escape every `&`, `_`, `%` inside TikZ node text (`\&`, `\_`, `\%`).
+- **Avoid reserved TikZ style names:** never name a custom node style `out` or `in` (reserved for edge exit/entry angles); use `outbox` / `inp` instead.
 - Wrap the `tikzpicture` in `\resizebox{\textwidth}{!}{% ... }` inside `figure[htbp]`.
 
 ---

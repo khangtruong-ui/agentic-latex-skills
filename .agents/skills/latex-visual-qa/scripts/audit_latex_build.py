@@ -28,7 +28,59 @@ RAW_UNICODE_HAZARDS = {
 OVERFULL_RE = re.compile(r"Overfull \\hbox \(([0-9.]+)pt too wide\)")
 
 
-def audit_tex_sources(root: Path) -> Tuple[List[str], List[str], List[str], List[str], List[str]]:
+def collect_stem_tex_files(root: Path, stem: str) -> List[Path]:
+    """Trace root/<stem>.tex and all recursively \\input/\\include-d .tex files."""
+    entry = root / f"{stem}.tex"
+    if not entry.is_file():
+        return sorted(root.rglob("*.tex"))
+
+    input_re = re.compile(r"\\(?:input|include)\s*\{([^}]+)\}")
+    visited: set[Path] = set()
+    ordered: List[Path] = []
+    stack: List[Path] = [entry.resolve()]
+
+    while stack:
+        current = stack.pop()
+        if current in visited or not current.is_file():
+            continue
+        visited.add(current)
+        ordered.append(current)
+
+        text = current.read_text(encoding="utf-8", errors="replace")
+        found: List[Path] = []
+        for line in text.splitlines():
+            if line.lstrip().startswith("%"):
+                continue
+            code = re.split(r"(?<!\\)%", line, maxsplit=1)[0]
+            for m in input_re.finditer(code):
+                raw_target = m.group(1).strip()
+                if not raw_target or "\\" in raw_target:
+                    continue
+                target = Path(raw_target)
+                candidates = []
+                if target.is_absolute():
+                    candidates.append(target)
+                    if target.suffix != ".tex":
+                        candidates.append(target.with_suffix(".tex"))
+                else:
+                    for base in (root, current.parent):
+                        c = base / target
+                        candidates.append(c)
+                        if target.suffix != ".tex":
+                            candidates.append(c.with_suffix(".tex"))
+                for cand in candidates:
+                    if cand.is_file():
+                        resolved = cand.resolve()
+                        if resolved not in visited:
+                            found.append(resolved)
+                        break
+        # Preserve reading order on stack
+        stack.extend(reversed(found))
+
+    return ordered
+
+
+def audit_tex_sources(root: Path, tex_files: List[Path]) -> Tuple[List[str], List[str], List[str], List[str], List[str]]:
     unicode_hits: List[str] = []
     resize_tabularx_hits: List[str] = []
     bad_footnote_hits: List[str] = []
@@ -41,8 +93,11 @@ def audit_tex_sources(root: Path) -> Tuple[List[str], List[str], List[str], List
     label_re = re.compile(r"\\label\{([^}]+)\}")
     labels_seen: dict[str, str] = {}
 
-    for tex in sorted(root.rglob("*.tex")):
-        rel = str(tex.relative_to(root))
+    for tex in tex_files:
+        try:
+            rel = str(tex.relative_to(root))
+        except ValueError:
+            rel = str(tex)
         lines = tex.read_text(encoding="utf-8", errors="replace").splitlines()
         joined = "\n".join(lines)
         if re.search(r"\\resizebox\{[^}]*\}\{[^}]*\}\s*\{%\s*\\begin\{tabularx\}", joined, re.DOTALL):
@@ -95,7 +150,17 @@ def audit_log(log_path: Path, max_overfull_pt: float) -> dict:
     lines = text.splitlines()
 
     fatal_errors = [f"L{i+1}: {ln}" for i, ln in enumerate(lines) if ln.startswith("!") or re.match(r"^\./.*\.tex:\d+:", ln)]
-    undefined_refs = [f"L{i+1}: {ln}" for i, ln in enumerate(lines) if "Undefined" in ln or "undefined references" in ln.lower()]
+    undefined_refs = [
+        f"L{i+1}: {ln}"
+        for i, ln in enumerate(lines)
+        if (
+            "Undefined" in ln
+            or "undefined references" in ln.lower()
+            or "undefined citations" in ln.lower()
+            or re.search(r"Citation\s+['`].+['']\s+on page\s+\d+\s+undefined", ln)
+            or re.search(r"Citation\s+.+\s+undefined", ln)
+        )
+    ]
     rerun_warns = [f"L{i+1}: {ln}" for i, ln in enumerate(lines) if "Rerun to get" in ln]
 
     overfull_bad: List[str] = []
@@ -119,6 +184,16 @@ def audit_log(log_path: Path, max_overfull_pt: float) -> dict:
     )
 
 
+def audit_blg(blg_path: Path) -> List[str]:
+    if not blg_path.is_file():
+        return []
+    issues: List[str] = []
+    for idx, ln in enumerate(blg_path.read_text(encoding="utf-8", errors="replace").splitlines(), start=1):
+        if ln.startswith("Warning--") or "I found no" in ln or "error message" in ln.lower():
+            issues.append(f"{blg_path.name}:{idx}: {ln}")
+    return issues
+
+
 def get_pdf_pages(pdf_path: Path) -> str:
     try:
         out = subprocess.check_output(["pdfinfo", str(pdf_path)], stderr=subprocess.DEVNULL, text=True)
@@ -132,14 +207,16 @@ def get_pdf_pages(pdf_path: Path) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Audit compiled LaTeX build log and .tex source hygiene.")
-    ap.add_argument("report_dir", type=Path, help="Directory containing main.tex, main.log, and main.pdf")
+    ap.add_argument("report_dir", type=Path, help="Directory containing <stem>.tex, <stem>.log, and <stem>.pdf")
     ap.add_argument("--stem", type=str, default="main", help="Main document stem (default: main)")
     ap.add_argument("--max-overfull-pt", type=float, default=2.0, help="Fail if overfull hbox exceeds this width in pt")
+    ap.add_argument("--all-tex", action="store_true", help="Scan all *.tex files recursively instead of following <stem>.tex inputs")
     args = ap.parse_args()
 
     report_dir = args.report_dir.resolve()
     log_path = report_dir / f"{args.stem}.log"
     pdf_path = report_dir / f"{args.stem}.pdf"
+    blg_path = report_dir / f"{args.stem}.blg"
 
     if not log_path.is_file():
         print(f"[FAIL] Log file not found: {log_path}", file=sys.stderr)
@@ -148,15 +225,19 @@ def main() -> int:
         print(f"[FAIL] PDF not found: {pdf_path}", file=sys.stderr)
         return 2
 
+    tex_files = sorted(report_dir.rglob("*.tex")) if args.all_tex else collect_stem_tex_files(report_dir, args.stem)
     log_res = audit_log(log_path, args.max_overfull_pt)
-    uni_hits, rtx_hits, bfn_hits, dup_lbl_hits, algo_hits = audit_tex_sources(report_dir)
+    blg_issues = audit_blg(blg_path)
+    uni_hits, rtx_hits, bfn_hits, dup_lbl_hits, algo_hits = audit_tex_sources(report_dir, tex_files)
     pages = get_pdf_pages(pdf_path)
     size_bytes = pdf_path.stat().st_size
 
     print(f"PDF: {pdf_path} ({pages} pages, {size_bytes:,} bytes)")
+    print(f"Scanned .tex files ({'all' if args.all_tex else args.stem}): {len(tex_files)}")
     print(f"Fatal errors: {len(log_res['fatal_errors'])}")
     print(f"Undefined refs/cites: {len(log_res['undefined_refs'])}")
     print(f"Rerun warnings: {len(log_res['rerun_warns'])}")
+    print(f"BibTeX .blg warnings/errors: {len(blg_issues)}" + ("" if blg_path.is_file() else " (no .blg)"))
     print(f"Overfull hboxes > {args.max_overfull_pt:.1f}pt: {len(log_res['overfull_bad'])} (minor <= {args.max_overfull_pt:.1f}pt: {len(log_res['overfull_minor'])})")
     print(f"Raw Unicode hazards in .tex: {len(uni_hits)}")
     print(f"Forbidden resizebox+tabularx: {len(rtx_hits)}")
@@ -169,6 +250,7 @@ def main() -> int:
             log_res["fatal_errors"],
             log_res["undefined_refs"],
             log_res["rerun_warns"],
+            blg_issues,
             log_res["overfull_bad"],
             uni_hits,
             rtx_hits,
@@ -180,8 +262,9 @@ def main() -> int:
 
     for label, items in [
         ("FATAL ERRORS", log_res["fatal_errors"]),
-        ("UNDEFINED REFS", log_res["undefined_refs"]),
+        ("UNDEFINED REFS/CITES", log_res["undefined_refs"]),
         ("RERUN WARNINGS", log_res["rerun_warns"]),
+        ("BIBTEX .BLG ISSUES", blg_issues),
         ("OVERFULL HBOXES", log_res["overfull_bad"]),
         ("RAW UNICODE IN .TEX", uni_hits),
         ("RESIZEBOX + TABULARX", rtx_hits),
