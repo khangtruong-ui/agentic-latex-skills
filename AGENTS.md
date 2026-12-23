@@ -42,6 +42,7 @@ Assume an intelligent reader who knows general ML/engineering but is new to the 
 6. **Watermarks & References (Report vs.\ Academic Paper):**
    - *Technical reports* (`technical-report.tex` -> `technical-report.pdf`): configure a subtle 3-line diagonal background watermark using `eso-pic` (`\AddToShipoutPictureBG`) + TikZ displaying `TECHNICAL REPORT`, project name, and `Compiled: \today` (`opacity=0.085`), plus clickable `\refnote{URL}{Citation}` footnotes in prose.
    - *Academic papers* (`paper.tex` -> `paper.pdf`): **zero watermarks**, zero TOC/LOF/LOT, zero colored `tcolorbox` banners; use two-column preprint layout (`dblfloatfix`, `flushend`), distinct `\label` prefixes (`sec:p-*`, `fig:p-*`, ...), and formal BibTeX (`references.bib` + `natbib` + `unsrtnat` + `\cite{}`) audited with `audit_bibtex.py`.
+   - *Minimized briefs* (`paper-minimized.tex` -> `paper-minimized.pdf`): same clean two-column preprint hygiene as academic papers, targeted at **2--4 pages**, with a scoped `references-minimized.bib`, distinct `\label` prefixes (`sec:m-*`, `fig:m-*`, ...), and audited with `audit_minimization.py` (plus `audit_latex_build.py` and `audit_bibtex.py`).
 7. **Stale Auxiliary Cleanup:** If a syntax error aborts mid-run and corrupts `.toc`, `.lof`, `.lot`, or `.aux`, delete stale aux files before rerunning `latexmk`.
 
 ---
@@ -63,6 +64,7 @@ A PDF is **not done** when `pdflatex` merely exits 0 once. Every report must pas
 | :--- | :--- | :--- |
 | Synthesize a codebase into a modular, beginner-friendly LaTeX report | `repo-to-latex-report` | `.agents/skills/repo-to-latex-report/SKILL.md` |
 | Distill a codebase or report into a concise, reader-first academic paper | `paper-drafting` | `.agents/skills/paper-drafting/SKILL.md` |
+| Produce a non-destructive 2--4 page minimized/IP-safe or blind brief | `paper-minimization` | `.agents/skills/paper-minimization/SKILL.md` |
 | Build and audit grounded BibTeX bibliographies (`references.bib`, `.blg`) | `bibtex-citation-audit` | `.agents/skills/bibtex-citation-audit/SKILL.md` |
 | Format two-column preprints, spanning floats, URL wrapping & balancing | `venue-formatting` | `.agents/skills/venue-formatting/SKILL.md` |
 | Design collision-free TikZ pipelines & PGFPlots charts | `latex-diagram-design` | `.agents/skills/latex-diagram-design/SKILL.md` |
@@ -71,6 +73,6 @@ A PDF is **not done** when `pdflatex` merely exits 0 once. Every report must pas
 
 ---
 
-## 6. Dual-Document Convention (Technical Report + Academic Paper)
+## 6. Multi-Document Convention (Technical Report + Academic Paper + Minimized Brief)
 
-When a single project directory houses both an exhaustive onboarding manual and a distilled research paper, keep distinct entry stems (`technical-report.tex` / `technical-report.pdf` + `sections/` alongside `paper.tex` / `paper.pdf` + `paper_sections/` + `references.bib`), use non-overlapping `\label{...}` prefixes, and always pass `--stem <name>` to `audit_latex_build.py` and `audit_bibtex.py`.
+When a single project directory houses an exhaustive onboarding manual, a distilled research paper, and/or a minimized external brief, keep distinct entry stems (`technical-report.tex` / `technical-report.pdf` + `sections/`, `paper.tex` / `paper.pdf` + `paper_sections/` + `references.bib`, and `paper-minimized.tex` / `paper-minimized.pdf` + `paper_minimized_sections/` + `references-minimized.bib`), use non-overlapping `\label{...}` prefixes (`sec:p-*` vs.\ `sec:m-*`), and always pass `--stem <name>` to `audit_latex_build.py`, `audit_bibtex.py`, and `audit_minimization.py`.

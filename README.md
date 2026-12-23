@@ -16,6 +16,7 @@ agentic-latex-skills/
     └── skills/
         ├── repo-to-latex-report/       # End-to-end modular report synthesis workflow & style templates
         ├── paper-drafting/             # Report-to-paper distillation, IMRaD narrative & 2-col template
+        ├── paper-minimization/         # Non-destructive 2-4p external/IP-safe/blind brief & leak auditor
         ├── bibtex-citation-audit/      # Grounded BibTeX verifier (keys, fields, escaping, .blg)
         ├── venue-formatting/           # Two-column float placement, math breaks, URL wrapping & balance
         ├── latex-diagram-design/       # Collision-free TikZ architecture flows & PGFPlots charts
@@ -48,6 +49,9 @@ agentic-latex-skills/
 7. **`git-pr-ablation-mining`** ([`SKILL.md`](.agents/skills/git-pr-ablation-mining/SKILL.md))
    Procedure and script ([`extract_git_pr_timeline.py`](.agents/skills/git-pr-ablation-mining/scripts/extract_git_pr_timeline.py)) for extracting commit/PR histories, distinguishing leaky vs. leak-free validation regimes, and building auditable progression tables directly from JSON trial logs.
 
+8. **`paper-minimization`** ([`SKILL.md`](.agents/skills/paper-minimization/SKILL.md))
+   Non-destructive workflow for producing a separate 2--4 page two-column external/IP-safe or double-blind brief (`paper-minimized.tex` + `references-minimized.bib`) that hides proprietary recipes, code/internal artifacts, or identifying metadata while preserving verified headline results and honest caveats. Includes [`minimization_guide.md`](.agents/skills/paper-minimization/references/minimization_guide.md), [`minimized_template.tex`](.agents/skills/paper-minimization/references/minimized_template.tex), and [`audit_minimization.py`](.agents/skills/paper-minimization/scripts/audit_minimization.py).
+
 ---
 
 ## Quick Usage
@@ -76,6 +80,9 @@ python3 .agents/skills/latex-visual-qa/scripts/audit_latex_build.py /path/to/rep
 
 # Audit BibTeX entries, citations, escaping, and .blg diagnostics
 python3 .agents/skills/bibtex-citation-audit/scripts/audit_bibtex.py /path/to/report_dir --stem paper
+
+# Audit a minimized external/IP-safe or double-blind brief for page count and hidden-term leaks
+python3 .agents/skills/paper-minimization/scripts/audit_minimization.py /path/to/report_dir --stem paper-minimized --max-pages 4 --deny TermA
 
 # Render specific pages for visual inspection
 .agents/skills/latex-visual-qa/scripts/render_pdf_pages.sh /path/to/report_dir/paper.pdf /tmp/preview 1 3 5 7
