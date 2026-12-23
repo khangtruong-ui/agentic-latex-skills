@@ -10,6 +10,8 @@ Agent instructions (`AGENTS.md`) and modular skills (`.agents/skills/`) for turn
 agentic-latex-skills/
 ├── AGENTS.md                           # Master instructions & quality gates for coding/writing agents
 ├── README.md
+├── .claude/
+│   └── skills -> ../.agents/skills     # Relative symlink exposing skills to Claude Code
 └── .agents/
     └── skills/
         ├── repo-to-latex-report/       # End-to-end modular report synthesis workflow & style templates
@@ -53,9 +55,11 @@ agentic-latex-skills/
 ### Option A: Copy into any project repository
 ```bash
 cp AGENTS.md /path/to/your-project/
-mkdir -p /path/to/your-project/.agents/skills
+mkdir -p /path/to/your-project/.agents/skills /path/to/your-project/.claude
 cp -r .agents/skills/* /path/to/your-project/.agents/skills/
+ln -sfn ../.agents/skills /path/to/your-project/.claude/skills
 ```
+In this repository, `.claude/skills` is already symlinked to `../.agents/skills`, so Claude Code and Antigravity share the same single source of truth.
 
 ### Option B: Install globally for agent runtimes
 Symlink the individual skills into your agent configuration directory (e.g., `~/.gemini/config/skills/` or `~/.codex/skills/`):

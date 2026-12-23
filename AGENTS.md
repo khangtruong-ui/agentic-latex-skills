@@ -2,6 +2,8 @@
 
 This workspace defines operating rules and reusable modular skills (under `.agents/skills/`) for producing both **publication-grade, beginner-accessible LaTeX technical reports** and **concise, reader-first two-column academic papers** from real software repositories and experiment archives.
 
+> **Compatibility:** `.claude/skills` is a relative symlink to `../.agents/skills`, so Claude Code (which reads `.claude/skills/`) and Antigravity share one copy of the skills. Add or edit skills under `.agents/skills/` only.
+
 ---
 
 ## 1. Non-Negotiable Grounding & Accuracy Contract
