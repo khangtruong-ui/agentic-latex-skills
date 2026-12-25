@@ -24,7 +24,7 @@ Transform an exhaustive technical report or repository into a publication-grade,
 ### Phase 2: Two-Column Preprint Scaffolding
 Start from [`references/paper_template.tex`](./references/paper_template.tex) inside the project directory alongside the technical report (e.g., `paper.tex`, `references.bib`, and `paper_sections/01_...tex` through `06_...tex`):
 - Use **distinct label prefixes** (`sec:p-*`, `fig:p-*`, `tab:p-*`, `eq:p-*`, `alg:p-*`) so labels never collide with `technical-report.tex` in the same folder.
-- **Zero watermarks, zero TOC/LOF/LOT, zero colored `tcolorbox` callout clutter.** Use formal academic typography (`\paragraph{}`, `amsthm` propositions/remarks, crisp `algorithm` + `algpseudocode` floats, and `booktabs` tables).
+- **Subtle 3-line diagonal background watermark by default** (`\usepackage{eso-pic}` + `\AddToShipoutPictureBG` + TikZ: `PREPRINT` or `SUMMARY PAPER` / `<Project / Short Title>` / `Compiled: \today`, `opacity=0.085`, `text=NavyAccent`; omit *only* when explicitly requested for a camera-ready venue submission). Keep **zero TOC/LOF/LOT and zero colored `tcolorbox` callout clutter.** Use formal academic typography (`\paragraph{}`, `amsthm` propositions/remarks, crisp `algorithm` + `algpseudocode` floats, and `booktabs` tables).
 - Use `natbib` (`[numbers,sort&compress]`) + `unsrtnat` with verified `references.bib` entries (see `bibtex-citation-audit`).
 
 ### Phase 3: Write by Scientific Concept (Not Chronological PR Log)

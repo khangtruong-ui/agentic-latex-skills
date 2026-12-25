@@ -44,7 +44,7 @@ Never edit `paper.tex`, `paper_sections/`, `references.bib`, or `technical-repor
 1. **Black-Box Conceptual Diagrams:** Replace backbone-level TikZ graphs with clean conceptual boxes (e.g., *Classical Detector (Frozen)*, *Generative Specialist (Learned)*, *Whole-Mask Router*) with zero proprietary module names or dimensions.
 2. **Conceptual Theory & Operating Modes:** Keep short, non-proprietary theoretical intuition (e.g., a union IoU ceiling proposition) and describe operating modes qualitatively rather than printing exact feature vectors, regularization constants, or training recipes.
 3. **Focused Evidence:** Consolidate tables into a compact headline comparison (`table*`) and per-domain summary; keep plots focused on complementary performance and fusion-rule comparisons while dropping internal hyperparameter or architecture-screening bars.
-4. **Target Length & Style:** Aim for **2--4 two-column pages**, balanced final-page columns (`flushend`), zero watermarks, zero TOC/LOF/LOT, and zero colored `tcolorbox` banners.
+4. **Target Length & Style:** Aim for **2--4 two-column pages**, balanced final-page columns (`flushend`), zero TOC/LOF/LOT, zero colored `tcolorbox` banners, and an IP-safe 3-line diagonal background watermark (`\usepackage{eso-pic}` + `\AddToShipoutPictureBG`: `TECHNICAL BRIEF` / `<IP-Safe Short Topic>` / `Compiled: \today`, or `ANONYMOUS BRIEF` under `--blind`, `opacity=0.085`; watermark text MUST never leak denied, proprietary, or identifying terms; omit *only* on explicit camera-ready opt-out).
 
 ### Phase 4: Multi-Gate Verification
 Run all four gates after compiling `paper-minimized.tex` (`latexmk -pdf -bibtex -synctex=1 -interaction=nonstopmode -file-line-error paper-minimized.tex`):

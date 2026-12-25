@@ -15,6 +15,7 @@
 \usepackage{xcolor}
 \usepackage{enumitem}
 \usepackage{titlesec}
+\usepackage{eso-pic}
 \usepackage{dblfloatfix}
 \usepackage{flushend}
 
@@ -39,6 +40,22 @@
 \definecolor{SoftAmber}{HTML}{FFFBEB}
 \definecolor{SoftGray}{HTML}{F8FAFC}
 \definecolor{BorderGray}{HTML}{CBD5E1}
+
+\AddToShipoutPictureBG{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \node[
+      rotate=45,
+      anchor=center,
+      align=center,
+      text=NavyAccent,
+      opacity=0.085
+    ] at (current page.center) {%
+      {\sffamily\bfseries\fontsize{40}{46}\selectfont TECHNICAL BRIEF}\\[0.35em]
+      {\sffamily\bfseries\fontsize{22}{26}\selectfont Safe Short Topic}\\[0.25em]
+      {\sffamily\fontsize{14}{17}\selectfont Compiled: \today}%
+    };
+  \end{tikzpicture}%
+}
 
 \newtheorem{proposition}{Proposition}
 \theoremstyle{remark}

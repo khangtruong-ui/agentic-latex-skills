@@ -40,8 +40,9 @@ Never rely solely on `pdflatex` returning exit code 0 on an old cached run. Run 
      - zero raw non-ASCII Unicode math/arrow/dash glyphs inside `.tex` sources,
      - zero forbidden `\resizebox` + `tabularx` combinations,
      - zero bare `\footnote` or `\refnote` macros placed inside `tabular`/`tabularx`/`longtable`, `tcolorbox`/`primerbox`/`pitfallbox`/`keytakeaway`/`algobox`, or `\caption{...}` (where footnotes silently vanish or misplace),
-     - zero duplicate `\label{...}` keys across the stem's `.tex` tree, and
-     - every `algobox` block explicitly declares both `Inputs:` and `Output:` (or `Outputs:`).
+     - zero duplicate `\label{...}` keys across the stem's `.tex` tree,
+     - every `algobox` block explicitly declares both `Inputs:` and `Output:` (or `Outputs:`), and
+     - universal 3-line diagonal watermark packages/hook (`\usepackage{eso-pic}` + `\AddToShipoutPictureBG`) are present (pass `--allow-no-watermark` *only* for explicit camera-ready opt-out).
 
 3. **Rasterize key pages (or all pages for papers) to PNG:**
    ```bash
@@ -55,8 +56,8 @@ Never rely solely on `pdflatex` returning exit code 0 on an old cached run. Run 
      - Clean vertical balance on title page, zero overflow of metadata box, legible 3-line diagonal watermark (`TECHNICAL REPORT` / competition or project name / `Compiled: \today`) sitting behind content cleanly.
      - Cross-section gating variables (e.g., `lib_max`/`library_max`) and snapshot predicates are clearly defined without circular references, 0- vs.\ 1-indexing and z-score normalization scopes are stated near equations, symbols do not collide across sections, and recurring terms appear in the Glossary.
      - Clickable footnote blocks sit cleanly above the page footer with crisp separator rules, zero overfull long URLs/DOIs, and zero collision with the watermark or page numbers.
-   - **Two-Column Academic Papers:**
-     - Single-column spanning title/author/abstract header sits crisply above balanced two-column prose; **zero watermarks**, zero TOC/LOF/LOT, and zero colored `tcolorbox` clutter.
+   - **Two-Column Academic Papers & Minimized Briefs:**
+     - Single-column spanning title/author/abstract header sits crisply above balanced two-column prose; subtle 3-line diagonal watermark (`PREPRINT`/`SUMMARY PAPER` or IP-safe `TECHNICAL BRIEF`/`ANONYMOUS BRIEF`, `opacity=0.085`) sits legibly behind columns, figures, and tables (unless explicitly opted out); zero TOC/LOF/LOT and zero colored `tcolorbox` clutter.
      - Zero text, math, or `\texttt{}` identifiers spilling across the central column gutter or outer margins.
      - Single-column displayed equations fit comfortably inside `~3.3 in` columns; wide derivations, multi-panel plots, and large tables span both columns cleanly via `figure*`/`table*` without awkward orphan whitespace.
      - Final page columns are balanced (`flushend` or `balance`).

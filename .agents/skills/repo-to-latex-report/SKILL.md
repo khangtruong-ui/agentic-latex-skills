@@ -26,7 +26,7 @@ Turn a raw codebase and experiment archive into a structured, self-contained LaT
 Follow [`references/report_structure_template.md`](./references/report_structure_template.md):
 - Isolate the report in its own directory (e.g., `<project>_report/main.tex` + `sections/01_...tex` through `sections/06_...tex`).
 - Load `\usepackage[htt]{hyphenat}` (`\allowbreak` + wrappable `\code{}`), `lmodern`, `microtype`, `booktabs`, `tabularx`, `longtable`, `tikz`, `pgfplots` (`\pgfplotsset{compat=1.18}`), `eso-pic`, `algpseudocode`, `tcolorbox` (`primerbox`, `pitfallbox`, `keytakeaway`, `algobox`), `hyperref`, and `cleveref`.
-- For non-camera-ready internal or technical reports, add a 3-line diagonal background watermark via `\AddToShipoutPictureBG` (`eso-pic` + TikZ) showing `TECHNICAL REPORT`, the competition or project name, and `Compiled: \today` (`opacity=0.085`).
+- Apply the universal 3-line diagonal background watermark via `\AddToShipoutPictureBG` (`eso-pic` + TikZ) showing `TECHNICAL REPORT`, the competition or project name, and `Compiled: \today` (`opacity=0.085`), unless the user explicitly asks for an unwatermarked output.
 
 ### Phase 3: Pedagogical Writing & Deep Technical Concreteness
 Follow [`references/pedagogical_writing_guide.md`](./references/pedagogical_writing_guide.md):

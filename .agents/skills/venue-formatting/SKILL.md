@@ -37,6 +37,6 @@ Load `\usepackage{flushend}` (or `\usepackage{balance}` with `\balance` on the f
 
 ## 5. Academic Visual Polish Checklist
 - **Title/Author/Abstract block:** Full-width spanning header via `\twocolumn[\begin{@twocolumnfalse}...\end{@twocolumnfalse}]`, subtle top/bottom hairline rules, clean author & repo link.
-- **No internal-report clutter:** Remove `eso-pic` diagonal watermarks, `\tableofcontents`, `\listoffigures`, `\listoftables`, and colored `tcolorbox` banners.
+- **No internal-report clutter (retain subtle watermark by default):** Remove `\tableofcontents`, `\listoffigures`, `\listoftables`, and colored `tcolorbox` banners. Keep the subtle 3-line `eso-pic` diagonal watermark (`PREPRINT` / `SUMMARY PAPER` / `TECHNICAL BRIEF`, `opacity=0.085`) by default unless a camera-ready venue explicitly prohibits watermarks.
 - **Consistent typography:** Compact `\titlespacing*`, `\microtype`, `\booktabs` (zero vertical rules), `\cleveref` cross-references (`\Cref{fig:...}`, `\Cref{tab:...}`, `\eqref{eq:...}`).
 - **Post-build check:** Run `latex-visual-qa` (`audit_latex_build.py --stem paper` + inspect all rasterized PNGs) to verify zero gutter overflow, balanced last page, and clean float spacing.

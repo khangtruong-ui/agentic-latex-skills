@@ -184,6 +184,33 @@ def audit_log(log_path: Path, max_overfull_pt: float) -> dict:
     )
 
 
+def audit_watermark(tex_files: List[Path]) -> Tuple[bool, List[str]]:
+    """Check whether the stem's .tex tree loads eso-pic and defines \\AddToShipoutPictureBG."""
+    eso_re = re.compile(r"\\usepackage(?:\[[^\]]*\])?\{[^}]*\beso-pic\b[^}]*\}")
+    bg_re = re.compile(r"\\AddToShipoutPictureBG\b")
+    has_eso = False
+    has_bg = False
+
+    for tex in tex_files:
+        for line in tex.read_text(encoding="utf-8", errors="replace").splitlines():
+            if line.lstrip().startswith("%"):
+                continue
+            code = re.split(r"(?<!\\)%", line, maxsplit=1)[0]
+            if eso_re.search(code):
+                has_eso = True
+            if bg_re.search(code):
+                has_bg = True
+            if has_eso and has_bg:
+                return True, []
+
+    missing: List[str] = []
+    if not has_eso:
+        missing.append(r"\usepackage{eso-pic} not found in stem .tex tree")
+    if not has_bg:
+        missing.append(r"\AddToShipoutPictureBG not found in stem .tex tree")
+    return False, missing
+
+
 def audit_blg(blg_path: Path) -> List[str]:
     if not blg_path.is_file():
         return []
@@ -211,6 +238,11 @@ def main() -> int:
     ap.add_argument("--stem", type=str, default="main", help="Main document stem (default: main)")
     ap.add_argument("--max-overfull-pt", type=float, default=2.0, help="Fail if overfull hbox exceeds this width in pt")
     ap.add_argument("--all-tex", action="store_true", help="Scan all *.tex files recursively instead of following <stem>.tex inputs")
+    ap.add_argument(
+        "--allow-no-watermark",
+        action="store_true",
+        help="Allow PDFs without eso-pic + \\AddToShipoutPictureBG (camera-ready opt-out only)",
+    )
     args = ap.parse_args()
 
     report_dir = args.report_dir.resolve()
@@ -229,6 +261,8 @@ def main() -> int:
     log_res = audit_log(log_path, args.max_overfull_pt)
     blg_issues = audit_blg(blg_path)
     uni_hits, rtx_hits, bfn_hits, dup_lbl_hits, algo_hits = audit_tex_sources(report_dir, tex_files)
+    wm_ok, wm_missing = audit_watermark(tex_files)
+    wm_failed = (not wm_ok) and (not args.allow_no_watermark)
     pages = get_pdf_pages(pdf_path)
     size_bytes = pdf_path.stat().st_size
 
@@ -244,6 +278,8 @@ def main() -> int:
     print(f"Misplaced footnotes (table/box/caption): {len(bfn_hits)}")
     print(f"Duplicate labels: {len(dup_lbl_hits)}")
     print(f"Algobox missing Inputs/Output: {len(algo_hits)}")
+    wm_status = "present" if wm_ok else ("MISSING (allowed)" if args.allow_no_watermark else "MISSING")
+    print(f"Watermark (eso-pic + \\AddToShipoutPictureBG): {wm_status}")
 
     failed = any(
         [
@@ -257,6 +293,7 @@ def main() -> int:
             bfn_hits,
             dup_lbl_hits,
             algo_hits,
+            wm_failed,
         ]
     )
 
@@ -271,6 +308,7 @@ def main() -> int:
         ("MISPLACED FOOTNOTES", bfn_hits),
         ("DUPLICATE LABELS", dup_lbl_hits),
         ("ALGOBOX CONTRACT", algo_hits),
+        ("MISSING WATERMARK", wm_missing if wm_failed else []),
     ]:
         if items:
             print(f"\n--- {label} ---")

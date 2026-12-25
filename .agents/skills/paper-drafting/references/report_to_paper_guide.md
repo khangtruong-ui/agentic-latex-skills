@@ -1,6 +1,6 @@
 # Report-to-Paper Distillation Guide
 
-A **technical report** is an exhaustive onboarding and engineering manual (~30–50 pages, single-column, watermarked, chronological PR history, Parquet schemas, operational safeguards). An **academic paper** is a crisp, thesis-driven scientific argument (~8–12 pages, two-column, zero watermarks, conceptual narrative, BibTeX references) optimized for reader comprehension.
+A **technical report** is an exhaustive onboarding and engineering manual (~30–50 pages, single-column, `TECHNICAL REPORT` watermark, chronological PR history, Parquet schemas, operational safeguards). An **academic paper** is a crisp, thesis-driven scientific argument (~8–12 pages, two-column, subtle `PREPRINT`/`SUMMARY PAPER` watermark by default, conceptual narrative, BibTeX references) optimized for reader comprehension.
 
 ---
 
@@ -17,7 +17,7 @@ A **technical report** is an exhaustive onboarding and engineering manual (~30�
 | Raw `algobox` for every helper function | **Keep only the 1 core decision algorithm** | Use a standard `algorithm` float for the unifying high-level procedure; express scoring in math. |
 | Negative ablations & leakage traps | **Keep prominently** | Explaining why naive proxies anti-correlate ($\rho = -0.67$) or why features invert is high-value science. |
 | `\refnote{URL}{Citation}` footnotes | **Convert to `references.bib` + `\cite{}`** | Academic venues require structured bibliographies with consistent numbering and URL wrapping. |
-| Diagonal `TECHNICAL REPORT` watermark & TOC/LOF/LOT | **Remove completely** | Clean preprint aesthetic; papers never carry internal report watermarks or tables of contents. |
+| Diagonal `TECHNICAL REPORT` watermark & TOC/LOF/LOT | **Swap watermark to `PREPRINT`/`SUMMARY PAPER`; remove TOC/LOF/LOT** | Consistent document provenance across all generated PDFs (opt-out only for explicit camera-ready submission) without report frontmatter clutter. |
 | Standalone Section 6 Glossary | **Omit** -> define symbols inline at first use | Short papers stay self-contained without a separate appendix dictionary. |
 
 ---
@@ -28,10 +28,10 @@ When keeping both the approved technical report and the derived academic paper i
 
 ```text
 <project>_report/
-├── technical-report.tex       # Full onboarding manual (watermarked, single-column)
+├── technical-report.tex       # Full onboarding manual (TECHNICAL REPORT watermark, single-column)
 ├── technical-report.pdf
 ├── sections/                  # Technical report section files (untouched)
-├── paper.tex                  # Concise academic paper (two-column preprint)
+├── paper.tex                  # Concise academic paper (PREPRINT watermark, two-column)
 ├── paper.pdf
 ├── references.bib             # Grounded BibTeX database (100% cited by paper)
 └── paper_sections/            # Distinct section files & label prefixes (sec:p-*, fig:p-*, ...)

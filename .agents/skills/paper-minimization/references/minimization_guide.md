@@ -21,6 +21,7 @@ A **full academic paper** (`paper.tex`, ~6--12 pages) documents reproducible met
 | Data/leakage exclusions & honest limitations | **Keep** (e.g., excluding contaminated subset, regressions, scope caveats) | **Keep** | Honesty invariant: never hide caveats that bound claims. |
 | Bibliography (`references-minimized.bib`) | **Scope** (public benchmark & problem refs only) | **Scope** (no identifying self-citations) | Prevents hidden method names from leaking via References. |
 | Author name & affiliation | **Keep** (no repo URL) | **Hide** (replace with *Anonymous Authors*) | Matches external brief vs.\ double-blind review needs. |
+| Diagonal background watermark (`eso-pic`) | **Keep** (`TECHNICAL BRIEF` / IP-safe topic / `Compiled: \today`) | **Keep** (`ANONYMOUS BRIEF` / topic / `Compiled: \today`, zero identifiers) | Universal PDF provenance by default; watermark text must pass `--deny` / `--blind` checks. |
 
 ---
 
@@ -30,14 +31,14 @@ When a single project directory stores the full technical report, full academic 
 
 ```text
 <project>_report/
-|-- technical-report.tex           # Full onboarding manual (watermarked, 1-col)
+|-- technical-report.tex           # Full onboarding manual (TECHNICAL REPORT watermark, 1-col)
 |-- technical-report.pdf
 |-- sections/                      # Technical report sections (untouched)
-|-- paper.tex                      # Full academic paper (2-col, ~6-12 pages)
+|-- paper.tex                      # Full academic paper (PREPRINT watermark, 2-col, ~6-12 pages)
 |-- paper.pdf
 |-- references.bib                 # Complete bibliography (100% cited by paper.tex)
 |-- paper_sections/                # Label prefix: sec:p-*, fig:p-*, tab:p-*, eq:p-*
-|-- paper-minimized.tex            # Minimized external brief (2-col, 2-4 pages)
+|-- paper-minimized.tex            # Minimized external brief (TECHNICAL BRIEF watermark, 2-col, 2-4 pages)
 |-- paper-minimized.pdf
 |-- references-minimized.bib       # Scoped bibliography (100% cited by paper-minimized.tex)
 `-- paper_minimized_sections/      # Label prefix: sec:m-*, fig:m-*, tab:m-*, eq:m-*

@@ -2,7 +2,7 @@
 
 This workspace defines operating rules and reusable modular skills (under `.agents/skills/`) for producing both **publication-grade, beginner-accessible LaTeX technical reports** and **concise, reader-first two-column academic papers** from real software repositories and experiment archives.
 
-> **Compatibility:** `.claude/skills` is a relative symlink to `../.agents/skills`, so Claude Code (which reads `.claude/skills/`) and Antigravity share one copy of the skills. Add or edit skills under `.agents/skills/` only.
+> **Compatibility:** `.claude/skills` is a relative symlink to `../.agents/skills`, and `CLAUDE.md` is a relative symlink to `AGENTS.md`, so Claude Code and Antigravity share one copy of the rules and skills. Add or edit instructions in `AGENTS.md` and skills under `.agents/skills/` only.
 
 ---
 
@@ -39,10 +39,12 @@ Assume an intelligent reader who knows general ML/engineering but is new to the 
    - Use `tabularx{\linewidth}` with ragged-right `p{...}` + `Y` (`>{\raggedright\arraybackslash}X`) columns, OR wrap a fixed-column `tabular` inside `\resizebox{\linewidth}{!}{...}`. **NEVER wrap `tabularx` inside `\resizebox`** (triggers `Package array Error`).
    - Add a concise optional `[short caption]` whenever a table or figure caption is long so `\listoftables` / `\listoffigures` never produce overfull hboxes.
 5. **PDF Bookmark Safety (`hyperref`):** Wrap any math in headings with `\texorpdfstring{$...$}{ascii}`, e.g., `\texorpdfstring{$\to$}{->}`.
-6. **Watermarks & References (Report vs.\ Academic Paper):**
-   - *Technical reports* (`technical-report.tex` -> `technical-report.pdf`): configure a subtle 3-line diagonal background watermark using `eso-pic` (`\AddToShipoutPictureBG`) + TikZ displaying `TECHNICAL REPORT`, project name, and `Compiled: \today` (`opacity=0.085`), plus clickable `\refnote{URL}{Citation}` footnotes in prose.
-   - *Academic papers* (`paper.tex` -> `paper.pdf`): **zero watermarks**, zero TOC/LOF/LOT, zero colored `tcolorbox` banners; use two-column preprint layout (`dblfloatfix`, `flushend`), distinct `\label` prefixes (`sec:p-*`, `fig:p-*`, ...), and formal BibTeX (`references.bib` + `natbib` + `unsrtnat` + `\cite{}`) audited with `audit_bibtex.py`.
-   - *Minimized briefs* (`paper-minimized.tex` -> `paper-minimized.pdf`): same clean two-column preprint hygiene as academic papers, targeted at **2--4 pages**, with a scoped `references-minimized.bib`, distinct `\label` prefixes (`sec:m-*`, `fig:m-*`, ...), and audited with `audit_minimization.py` (plus `audit_latex_build.py` and `audit_bibtex.py`).
+6. **Universal Watermarking Policy & References (All Generated PDFs):**
+   - **Every generated PDF carries a subtle 3-line diagonal background watermark by default** using `eso-pic` (`\AddToShipoutPictureBG`) + TikZ (`rotate=45`, `anchor=center`, `align=center`, `text=PrimaryNavy` or `NavyAccent`, `opacity=0.085`) sitting cleanly behind content. Omit the watermark *only* when the user explicitly requests an unwatermarked camera-ready or venue-restricted PDF (`audit_latex_build.py --allow-no-watermark`):
+     - *Technical reports* (`technical-report.tex` -> `technical-report.pdf`): `TECHNICAL REPORT` / `<Project Name>` / `Compiled: \today`, plus clickable `\refnote{URL}{Citation}` footnotes in prose.
+     - *Academic / Summary papers* (`paper.tex` -> `paper.pdf`): `PREPRINT` (or `SUMMARY PAPER`) / `<Project / Short Title>` / `Compiled: \today`; still zero TOC/LOF/LOT and zero colored `tcolorbox` banners; two-column preprint layout (`dblfloatfix`, `flushend`), distinct `\label` prefixes (`sec:p-*`, `fig:p-*`, ...), and formal BibTeX (`references.bib` + `natbib` + `unsrtnat` + `\cite{}`) audited with `audit_bibtex.py`.
+     - *Minimized briefs* (`paper-minimized.tex` -> `paper-minimized.pdf`): `TECHNICAL BRIEF` (or `ANONYMOUS BRIEF` under `--blind`) / `<IP-Safe Short Topic>` / `Compiled: \today` --- **watermark text MUST obey all redaction/blind rules** (zero denied, proprietary, or identifying terms); still 2--4 pages, zero TOC/LOF/LOT, zero colored `tcolorbox` banners, scoped `references-minimized.bib`, distinct `\label` prefixes (`sec:m-*`, `fig:m-*`, ...), audited with `audit_minimization.py` (plus `audit_latex_build.py` and `audit_bibtex.py`).
+     - *Any other standalone LaTeX PDF*: apply the same 3-line diagonal watermark with an appropriate document-class label (`TECHNICAL NOTE`, `DRAFT`, `WORKING PAPER`, etc.) / `<Topic>` / `Compiled: \today`.
 7. **Stale Auxiliary Cleanup:** If a syntax error aborts mid-run and corrupts `.toc`, `.lof`, `.lot`, or `.aux`, delete stale aux files before rerunning `latexmk`.
 
 ---
@@ -52,7 +54,7 @@ Assume an intelligent reader who knows general ML/engineering but is new to the 
 A PDF is **not done** when `pdflatex` merely exits 0 once. Every report must pass all four checks:
 
 1. Clean multi-pass compilation via `latexmk -pdf -synctex=1 -interaction=nonstopmode -file-line-error main.tex`.
-2. Automated log audit (`audit_latex_build.py`): `0` fatal errors, `0` undefined references/citations, and `0` overfull hboxes exceeding `2.0 pt`.
+2. Automated log audit (`audit_latex_build.py`): `0` fatal errors, `0` undefined references/citations, `0` overfull hboxes exceeding `2.0 pt`, and `eso-pic` + `\AddToShipoutPictureBG` watermark present (pass `--allow-no-watermark` only for explicit camera-ready opt-out).
 3. Rasterize the title page, every TikZ/PGFPlots figure page, and dense tables to PNG via `render_pdf_pages.sh` (`pdftoppm -png -r 130`).
 4. **Inspect rendered PNGs visually** for text overlap, clipped node labels, backward/cramped arrows, colliding legend/scatter annotations, watermark legibility, and page-break splits—fixing geometry in `.tex` and re-verifying until clean.
 
@@ -70,6 +72,9 @@ A PDF is **not done** when `pdflatex` merely exits 0 once. Every report must pas
 | Design collision-free TikZ pipelines & PGFPlots charts | `latex-diagram-design` | `.agents/skills/latex-diagram-design/SKILL.md` |
 | Compile, audit logs (`.log`/`.blg`, `--stem`), render PNGs & visual QA | `latex-visual-qa` | `.agents/skills/latex-visual-qa/SKILL.md` |
 | Mine git commits, PRs, audits, and JSON ledgers into ablation tables | `git-pr-ablation-mining` | `.agents/skills/git-pr-ablation-mining/SKILL.md` |
+| Review any PDF like a conference peer reviewer (rubric, claim audit, triage) | `pdf-peer-review` | `.agents/skills/pdf-peer-review/SKILL.md` |
+| Interrogate a PDF as a calibrated reader persona ("new guy", specialist, etc.) | `pdf-persona-qa` | `.agents/skills/pdf-persona-qa/SKILL.md` |
+| Turn review/Q\&A feedback into grounded `.tex` edits and point-by-point rebuttals | `pdf-rebuttal-revision` | `.agents/skills/pdf-rebuttal-revision/SKILL.md` |
 
 ---
 
